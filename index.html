@@ -49,6 +49,43 @@
   .windbox .wval { font-family: "Baloo 2", "Nunito", sans-serif; font-size: 21px; font-weight: 700; line-height: 1.05; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .windbox .warrow { display: inline-block; transition: transform .4s ease; color: #ffd23f; font-size: 22px; }
   .windbox .turn { font-size: 11px; font-weight: 800; color: #ffd23f; min-height: 14px; }
+  .turntimer { font-family: "Baloo 2", "Nunito", sans-serif; font-size: 19px; font-weight: 700; line-height: 1.1; color: #7fd4ff; font-variant-numeric: tabular-nums; }
+  .turntimer.low { color: #ff5f3c; animation: timerpulse .5s ease-in-out infinite alternate; }
+  @keyframes timerpulse { from { transform: scale(1); } to { transform: scale(1.18); } }
+  .turntimer.hidden, .hiddenbtn { display: none !important; }
+  #mpBar { display: flex; gap: 6px; padding: 6px 10px; background: #101e33; border-bottom: 2px solid #24395c; overflow-x: auto; scrollbar-width: none; }
+  #mpBar::-webkit-scrollbar { display: none; }
+  #mpBar.hidden { display: none; }
+  .mpchip { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; background: #0e1c33; border: 2px solid #2a4470; border-radius: 12px; padding: 4px 8px 5px; font-size: 12px; font-weight: 800; color: #cfe0fa; white-space: nowrap; }
+  .mpchip .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .mpchip .chp { display: block; font-size: 10.5px; color: #8fb0dd; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; }
+  .mpchip.turn { border-color: #ffd23f; box-shadow: 0 0 0 2px rgba(255,210,63,.4); color: #fff; }
+  .mpchip.dead { opacity: .45; text-decoration: line-through; }
+  .mpchip.off { opacity: .55; border-style: dashed; }
+  .onlinerow { display: flex; gap: 8px; margin-top: 10px; }
+  #playerName {
+    flex: 1; min-width: 0; min-height: 48px; border-radius: 14px; border: 2px solid #2a4470; background: #0e1c33;
+    color: #fff; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 15px; padding: 10px 13px;
+    user-select: text; -webkit-user-select: text; outline: none;
+  }
+  #playerName:focus { border-color: #37d67a; }
+  #playerName::placeholder { color: #7d99c4; }
+  #btnQuick {
+    flex: 1.35; border-radius: 14px; font-size: 16.5px; font-weight: 700; letter-spacing: .02em; padding: 10px 8px;
+    background: linear-gradient(180deg, #2fbf6a, #1e9e52); color: #fff; text-shadow: 0 2px 0 rgba(0,70,30,.45);
+    box-shadow: 0 5px 0 #14663a;
+  }
+  #btnQuick:active { transform: translateY(3px); box-shadow: 0 2px 0 #14663a; }
+  .onlinenote { text-align: center; color: #8fb0dd; font-weight: 700; font-size: 12px; margin: 7px 0 0; }
+  .lobbylist { display: flex; flex-direction: column; gap: 7px; margin: 12px 0 4px; }
+  .lobbyrow { display: flex; align-items: center; gap: 9px; background: #0e1c33; border: 2px solid #2a4470; border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 14.5px; }
+  .lobbyrow .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
+  .lobbyrow .lrig { color: #8fb0dd; font-size: 12.5px; margin-left: auto; text-align: right; }
+  .lobbyrow .tag { background: #ffd23f; color: #5c3d00; font-size: 10px; font-weight: 800; letter-spacing: .06em; border-radius: 999px; padding: 2px 8px; flex: none; }
+  .lobbyrow.empty { color: #63799c; border-style: dashed; justify-content: center; font-size: 13px; }
+  .searchdots::after { content: ''; animation: dots 1.2s steps(4) infinite; }
+  @keyframes dots { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } }
+  @media (prefers-reduced-motion: reduce) { .turntimer.low, .searchdots::after { animation: none; } }
 
   /* ---------- Stage ---------- */
   #stage { position: relative; flex: 1; min-height: 0; }
@@ -251,6 +288,21 @@
     #minimap { top: 54px; }
     #banner { top: 27%; }
   }
+  @media (max-width: 760px) {
+    /* Keep the whole menu card, Quick Match row included, above the phone bar */
+    .card h1 { font-size: 20px; }
+    .card .sub { font-size: 10.5px; margin: 1px 0 2px; }
+    .rig canvas { width: 50px; height: 38px; }
+    .rig .mname { font-size: 11.5px; }
+    .rig .mdesc { font-size: 8px; line-height: 1.12; }
+    .picklabel { margin: 4px 0 2px; }
+    .seg button { min-height: 32px; padding: 4px; }
+    .bigbtn { margin-top: 7px; padding: 7px; }
+    .onlinerow { margin-top: 7px; }
+    #playerName { min-height: 44px; padding: 8px 11px; font-size: 14px; }
+    #btnQuick { padding: 8px 6px; font-size: 15px; }
+    .onlinenote { margin: 5px 0 0; font-size: 11px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .ultfill.full { animation: none; }
     #banner, #toast { transition: none; }
@@ -270,6 +322,7 @@
     <div class="wlabel">WIND</div>
     <div class="wval"><span class="warrow" id="windArrow">→</span><span id="windVal">0</span></div>
     <div class="turn" id="turnLabel">Round 1</div>
+    <div class="turntimer hidden" id="turnTimer" aria-label="Turn time left">30</div>
   </div>
   <div class="side right" id="hudAi">
     <div class="name"><span id="aName">CPU</span><span class="dot" id="aDot"></span></div>
@@ -278,6 +331,7 @@
     <div class="ultbar"><div class="ultfill" id="aUlt"></div></div>
   </div>
 </header>
+<div id="mpBar" class="hidden" aria-label="Players"></div>
 
 <div id="stage">
   <canvas id="game"></canvas>
@@ -285,6 +339,7 @@
   <div class="stagebtns left">
     <button class="iconbtn" id="btnMe" title="View my rig" aria-label="View my rig">◎</button>
     <button class="iconbtn" id="btnEnemy" title="View enemy" aria-label="View enemy">⌖</button>
+    <button class="iconbtn hiddenbtn" id="btnLeave" title="Leave match" aria-label="Leave match">✕</button>
   </div>
   <div class="stagebtns">
     <button class="iconbtn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out">−</button>
@@ -299,7 +354,7 @@
   <div class="overlay" id="menuOverlay">
     <div class="card">
       <h1>Mobile Artillery <span class="accent">Duel</span></h1>
-      <p class="sub">You vs the CPU — 8 rigs, each with its own unique shot. Read the wind, drag the arc, slide the power, tap FIRE!</p>
+      <p class="sub">Vs the CPU, or Quick Match online against 1–3 real players. 8 rigs, each with its own unique shot — read the wind, drag the arc, slide the power, tap FIRE!</p>
       <div class="picklabel">CHOOSE YOUR RIG</div>
       <div class="rigs" id="rigPick"></div>
       <div class="picklabel">MAP</div>
@@ -315,7 +370,23 @@
         <button data-diff="normal">Normal</button>
         <button data-diff="hard">Hard</button>
       </div>
-      <button class="bigbtn" id="btnStart">START BATTLE</button>
+      <button class="bigbtn" id="btnStart">START BATTLE · VS CPU</button>
+      <div class="onlinerow">
+        <input id="playerName" type="text" maxlength="12" placeholder="Your name (online)" autocomplete="off" aria-label="Your name for online play">
+        <button id="btnQuick">QUICK MATCH</button>
+      </div>
+      <p class="onlinenote">Online auto-pairing · 2–4 players · starts at 2+ · 30s per turn</p>
+    </div>
+  </div>
+
+  <!-- Quick Match lobby -->
+  <div class="overlay hidden" id="lobbyOverlay">
+    <div class="card">
+      <h1>Quick <span class="accent">Match</span></h1>
+      <p class="sub" id="lobbyStatus">Searching for players<span class="searchdots"></span></p>
+      <div class="lobbylist" id="lobbyList"></div>
+      <button class="bigbtn hiddenbtn" id="btnLobbyStart">START NOW</button>
+      <button class="ghostbtn" id="btnLobbyCancel">Cancel</button>
     </div>
   </div>
 
@@ -328,7 +399,7 @@
         <div class="stat"><div class="v" id="stShots">0</div><div class="k">SHOTS</div></div>
         <div class="stat"><div class="v" id="stHits">0</div><div class="k">HITS</div></div>
         <div class="stat"><div class="v" id="stDmg">0</div><div class="k">DAMAGE</div></div>
-        <div class="stat"><div class="v" id="stWins">0–0</div><div class="k">WINS YOU–CPU</div></div>
+        <div class="stat"><div class="v" id="stWins">0–0</div><div class="k" id="stWinsK">WINS YOU–CPU</div></div>
       </div>
       <button class="bigbtn" id="btnRematch">REMATCH</button>
       <button class="ghostbtn" id="btnSetup">Change rig / map</button>
@@ -349,6 +420,8 @@
           <li><b>Items</b> (one per turn): Twin fires twice, Guard halves the next hit, Mend restores HP.</li>
           <li>Terrain is fully destructible — drop the CPU into a crater, or into the sea on Islands, for a dunk kill.</li>
           <li>Drag the battlefield (away from your rig) to look around. ◎ = you, ⌖ = enemy.</li>
+          <li><b>Quick Match:</b> auto-pairs you with 1–3 other players online (2–4 total). The match starts once 2+ players are found. You can aim <b>backwards</b> too — drag the arc right over your rig.</li>
+          <li><b>30-second turns</b> online: if the timer runs out, your turn is skipped automatically. Last rig standing wins!</li>
         </ul>
       </div>
       <button class="bigbtn" id="btnHelpClose">GOT IT</button>
@@ -406,6 +479,8 @@
   </div>
 </div>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 "use strict";
 /* ============================== Setup ============================== */
@@ -464,7 +539,7 @@ Object.keys(SPRITE_SRC).forEach(function(k){
   img.src = SPRITE_SRC[k];
   SPRITE_IMG[k] = img;
 });
-function muzzleOf(t){ return { x: t.x + t.facing*t.m.muzzle[0], y: t.y + t.m.muzzle[1] }; }
+function muzzleOf(t){ var dir = t.angle>90 ? -t.facing : t.facing; return { x: t.x + dir*t.m.muzzle[0], y: t.y + t.m.muzzle[1] }; }
 // CPU aim error (degrees / power). Deliberately human-sized: it should
 // splash near you often and direct-hit only sometimes, even on Hard.
 var DIFF = {
@@ -492,6 +567,25 @@ var clouds = [], speckles = [], stars = [];
 var stats = { shots:0, hits:0, dmg:0 };
 var aiPlan = null, aiPhaseT = 0, aiFromAngle = 45;
 var soundOn = true, audioCtx = null;
+/* Multiplayer: mode 'sp' = vs CPU (unchanged), 'mp' = Quick Match.
+   tanks.player is always the local rig; tanksById holds every rig
+   (2 in SP, 2-4 online) keyed by player id. */
+var mode = 'sp';
+var tanksById = {};
+var mp = null;
+var turnTimerEnd = 0, turnTimerInt = null, turnTimerLastSec = -1;
+function allTanks(){ return Object.keys(tanksById).map(function(k){ return tanksById[k]; }); }
+function tankById(id){ return tanksById[id] || tanks[id]; }
+function tankAlive(t){ return t && t.hp>0 && !t.drowned && t.y <= WATER_Y+26; }
+function nearestFoe(ownerId, x, y){
+  var best = null, bd = 1e18;
+  allTanks().forEach(function(t){
+    if (t.id===ownerId || !tankAlive(t)) return;
+    var d = Math.hypot(t.x-x, (t.y-28)-y);
+    if (d<bd){ bd=d; best=t; }
+  });
+  return best;
+}
 
 function rand(a,b){ return a + Math.random()*(b-a); }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
@@ -513,8 +607,19 @@ function polyN(c, cx, cy, r, n, rot, fill){
 }
 
 /* ============================== Terrain ============================== */
-function genTerrain(kind){
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function genTerrain(kind, seed, pads){
   mapKind = kind;
+  // Seeded online so every phone builds the identical battlefield.
+  var rng = seed ? mulberry32(seed) : null;
+  function r(a,b){ return rng ? a + rng()*(b-a) : rand(a,b); }
   terrain = new Float32Array(W);
   var pts = [], x, i;
   if (kind === 'canyon'){
@@ -541,7 +646,7 @@ function genTerrain(kind){
       }
     });
   } else { // hills
-    for (x=0;x<=W;x+=150) pts.push(rand(500,700));
+    for (x=0;x<=W;x+=150) pts.push(r(500,700));
     pts[0]=600; pts[pts.length-1]=600;
     for (x=0;x<W;x++){
       var fi = x/150, i0 = Math.floor(fi), t = fi-i0;
@@ -550,12 +655,12 @@ function genTerrain(kind){
     }
   }
   // flatten spawn pads
-  flattenPad(260); flattenPad(1540);
+  (pads || [260,1540]).forEach(flattenPad);
   // speckles for dirt texture
   speckles = [];
   for (i=0;i<900;i++){
-    var sx = Math.floor(rand(0,W-1));
-    if (!isNaN(terrain[sx])) speckles.push({x:sx, d:rand(14,190), r:rand(1.5,4.5), a:rand(.08,.25)});
+    var sx = Math.floor(r(0,W-1));
+    if (!isNaN(terrain[sx])) speckles.push({x:sx, d:r(14,190), r:r(1.5,4.5), a:r(.08,.25)});
   }
 }
 function flattenPad(cx){
@@ -582,10 +687,11 @@ function carve(cx, cy, r){
 }
 
 /* ============================== Tanks ============================== */
-function makeTank(side, type, x){
+function makeTank(side, type, x, facing){
   var m = RIGS[type];
-  return { side:side, type:type, m:m, x:x, y:groundY(x)-16, vy:0, falling:false, fallFrom:0,
-           hp:m.hp, maxHp:m.hp, angle:45, facing: side==='player'?1:-1,
+  return { side:side, id:side, name: side==='player'?'You':'CPU', isLocal: side==='player', connected:true,
+           type:type, m:m, x:x, y:groundY(x)-16, vy:0, falling:false, fallFrom:0,
+           hp:m.hp, maxHp:m.hp, angle:45, facing: facing || (side==='player'?1:-1),
            ult:30, guard:false, moveLeft:m.move, shot:'unique', frozen:0,
            items:{twin:2, guard:1, mend:1}, itemUsed:false, twinArmed:false, dead:false, drowned:false,
            recoil:0, hurtT:0, knock:0, deathFx:false, smokeT:0 };
@@ -640,12 +746,20 @@ var sfx = {
 /* ============================== Game flow ============================== */
 function newMatch(){
   gameToken++;
+  mode = 'sp';
+  if (mp) leaveMp();
+  $('mpBar').classList.add('hidden');
+  $('btnLeave').classList.add('hiddenbtn');
+  stopTurnTimer();
+  $('btnRematch').textContent = 'REMATCH';
+  $('stWinsK').textContent = 'WINS YOU–CPU';
   var kind = sel.map === 'random' ? ['hills','canyon','islands'][Math.floor(Math.random()*3)] : sel.map;
   genTerrain(kind);
   var types = Object.keys(RIGS).filter(function(t){ return t !== sel.rig; });
   var aiType = types[Math.floor(Math.random()*types.length)];
   tanks.player = makeTank('player', sel.rig, 260);
   tanks.ai = makeTank('ai', aiType, 1540);
+  tanksById = { player:tanks.player, ai:tanks.ai };
   projectiles=[]; particles=[]; floaters=[]; rings=[]; bolts=[]; spawnQueue=[]; strikes=[]; beams=[];
   groundFx=[]; fxQueue=[]; hitStop=0; zoomPunch=0;
   wind = Math.round(rand(-9,9)); round = 1;
@@ -679,11 +793,13 @@ function startTurn(side){
   refreshUI();
 }
 function endTurn(){
+  if (mode==='mp'){ mpEndTurn(); return; }
   if (checkGameOver()) return;
   if (turnSide==='ai') round++;
   startTurn(turnSide==='player' ? 'ai' : 'player');
 }
 function checkGameOver(){
+  if (mode==='mp') return mpCheckGameOver();
   if (state==='over') return true; // never count the same result twice
   var p = tanks.player, a = tanks.ai;
   var pDead = p.hp<=0 || p.drowned || p.y > WATER_Y+26, aDead = a.hp<=0 || a.drowned || a.y > WATER_Y+26;
@@ -716,7 +832,7 @@ function checkGameOver(){
 function shotSpec(t){
   // ONE unique shot per rig — no normal shot. ULT is the same unique
   // weapon, stronger: more projectiles / more damage / stronger effect.
-  var base = { owner:t.side, type:t.type };
+  var base = { owner:t.id, type:t.type };
   function s(o){ var r={}; for(var k in base) r[k]=base[k]; for(var k2 in o) r[k2]=o[k2]; return r; }
   if (t.shot === 'ult'){
     if (t.type==='heavyMech') return [-4.5,0,4.5].map(function(off){ return s({dmg:165,blast:56,kind:'shell',angOff:off,spd:1}); });
@@ -739,9 +855,11 @@ function shotSpec(t){
   return [s({dmg:195,blast:48,kind:'sabot',angOff:0,spd:1.16,split:'lance',splitN:3,childDmg:150})]; // skyFalcon sabot splits high
 }
 function fire(side, power){
-  var t = tanks[side];
+  var t = tankById(side);
   state = 'firing'; resolveAt = 0;
+  stopTurnTimer();
   lastPower[side] = power;
+  if (t.isLocal) lastPower.player = power;
   t.frozen = 0; // firing shakes the frost off
   if (t.shot==='ult'){ t.ult = 0; banner('★ ' + t.m.ult + ' ★'); if (!reducedMotion) zoomPunch = Math.max(zoomPunch,.05); }
   var specs = shotSpec(t);
@@ -752,13 +870,13 @@ function fire(side, power){
       spawnQueue.push({ at: timeNow + v*0.55 + i*0.09, spec:sp, angle:t.angle, power:power, from:side });
     });
   }
-  if (side==='player') stats.shots++;
+  if (t.isLocal) stats.shots++;
   t.volleyHit = false;
   sfx.fire();
   refreshUI();
 }
 function spawnProjectile(q){
-  var t = tanks[q.from];
+  var t = tankById(q.from);
   var absAng = t.facing===1 ? q.angle + q.spec.angOff : 180 - q.angle - q.spec.angOff;
   var rad = absAng * Math.PI/180;
   var speed = (270 + q.power*6.9) * q.spec.spd;
@@ -853,7 +971,7 @@ function spawnExplosionFX(x, y, kind, blast, big, direct, hitSide){
   // DIRECT HIT: bits of the rig itself fly off in its own colours,
   // big chunky squares that scatter, settle on the ground and linger.
   if (direct){
-    var victim = hitSide && tanks[hitSide] ? tanks[hitSide] : null;
+    var victim = hitSide ? tankById(hitSide) : null;
     var vcols = victim ? [victim.m.color, victim.m.color, victim.m.dark, '#ffffff', pal[1], pal[2]]
                        : pal;
     var bits = fxCount(big?84:64);
@@ -961,9 +1079,9 @@ function splitProjectile(p){
 function explode(p){
   var sp = p.spec, big = sp.blast > 85;
   carve(p.x, p.y, sp.blast * (sp.crater || 1)); // Siege Breaker's slug digs extra deep
-  applyDamage(p.x, p.y, sp.blast, sp.dmg * tanks[sp.owner].m.dmg, sp.owner);
+  applyDamage(p.x, p.y, sp.blast, sp.dmg * tankById(sp.owner).m.dmg, sp.owner);
   if (sp.heal){
-    var owner = tanks[sp.owner];
+    var owner = tankById(sp.owner);
     if (owner.hp>0 && owner.hp<owner.maxHp){
       var healed = Math.min(sp.heal, owner.maxHp-owner.hp);
       owner.hp += healed;
@@ -991,9 +1109,9 @@ function explode(p){
     });
     rings.push({x:p.x,y:p.y+4,r:10,max:210,t:0,dur:.9,color:'rgba(165,243,252,.9)',width:7,flat:true});
   }
-  if (sp.freeze){ // Frost Mammoth: frost locks the foe's tracks for its next turn
-    var foeF = tanks[sp.owner==='player'?'ai':'player'];
-    if (foeF.hp>0 && Math.hypot(foeF.x-p.x, (foeF.y-28)-p.y) < sp.blast + 85){
+  if (sp.freeze){ // Frost Mammoth: frost locks the nearest foe's tracks for its next turn
+    var foeF = nearestFoe(sp.owner, p.x, p.y);
+    if (foeF && Math.hypot(foeF.x-p.x, (foeF.y-28)-p.y) < sp.blast + 85){
       foeF.frozen = sp.freeze;
       floaters.push({x:foeF.x, y:foeF.y-96, txt:'FROZEN!', color:'#7dd3fc', t:0, big:true});
       for (var fi3=0;fi3<fxCount(26);fi3++)
@@ -1003,10 +1121,10 @@ function explode(p){
       refreshUI();
     }
   }
-  if (sp.chain){ // Volt Beetle: the orb's charge arcs from the impact to the foe
-    var foe = tanks[sp.owner==='player'?'ai':'player'];
-    var c = tankCenter(foe);
-    if (foe.hp>0 && Math.abs(foe.x-p.x) < 210){
+  if (sp.chain){ // Volt Beetle: the orb's charge arcs from the impact to the nearest foe
+    var foe = nearestFoe(sp.owner, p.x, p.y);
+    var c = foe ? tankCenter(foe) : {x:p.x,y:p.y};
+    if (foe && Math.abs(foe.x-p.x) < 210){
       bolts.push({x1:p.x,y1:p.y-6,x2:c.x,y2:c.y,t:0});
       bolts.push({x1:p.x,y1:p.y-6,x2:c.x,y2:c.y,t:-.09});
       applyDamage(c.x, c.y, 60, sp.chainDmg || 95, sp.owner, true);
@@ -1028,8 +1146,8 @@ function explode(p){
   }
 }
 function applyDamage(cx, cy, blast, dmg, owner, noCraterNote){
-  ['player','ai'].forEach(function(side){
-    var t = tanks[side], c = tankCenter(t);
+  allTanks().forEach(function(t){
+    var side = t.id, c = tankCenter(t);
     var d = Math.hypot(c.x-cx, c.y-cy);
     if (d > blast + 30 || t.hp<=0) return;
     var factor = clamp(1 - d/(blast+46), .14, 1);
@@ -1038,13 +1156,13 @@ function applyDamage(cx, cy, blast, dmg, owner, noCraterNote){
       floaters.push({x:t.x,y:t.y-64,txt:'GUARD!',color:'#7fd4ff',t:0}); }
     t.hp = Math.max(0, t.hp - amount);
     t.ult = clamp(t.ult + amount*0.13, 0, 100);
-    var atk = tanks[owner];
-    if (owner !== side){
+    var atk = tankById(owner);
+    if (owner !== side && atk){
       atk.ult = clamp(atk.ult + amount*0.09, 0, 100);
-      if (owner==='player'){ stats.dmg += amount; if (!atk.volleyHit){ atk.volleyHit=true; stats.hits++; } }
+      if (atk.isLocal){ stats.dmg += amount; if (!atk.volleyHit){ atk.volleyHit=true; stats.hits++; } }
     }
     floaters.push({x:t.x+rand(-8,8), y:t.y-56, txt:'-'+amount,
-                   color: side==='ai' ? '#ffd23f' : '#ff7a5c', t:0, big: amount>=200});
+                   color: t.isLocal ? '#ff7a5c' : '#ffd23f', t:0, big: amount>=200});
     if (amount>=60) sfx.hurt();
     // physical reaction: flash, wobble, knockback lean
     t.hurtT = 1;
@@ -1059,7 +1177,7 @@ function applyDamage(cx, cy, blast, dmg, owner, noCraterNote){
       for (var di=0;di<5;di++)
         fxQueue.push({at:timeNow+.16*di+.1, x:t.x+rand(-30,30), y:t.y-rand(0,34),
                       kind: di%2?'fire':'shell', blast:rand(46,74), big:di===2});
-      banner(side==='ai' ? 'CPU DESTROYED!' : 'YOU ARE DOWN!');
+      banner(t.isLocal ? 'YOU ARE DOWN!' : (mode==='mp' ? t.name + ' DESTROYED!' : 'CPU DESTROYED!'));
     }
   });
   refreshUI();
@@ -1153,38 +1271,75 @@ function aiUseItem(kind){
 
 /* ============================== Player actions ============================== */
 function playerCanAct(){ return state==='aim'; }
-function moveTank(t, dir, dist){
+function moveTank(t, dir, dist, opts){
+  opts = opts || {};
   if (t.moveLeft<=0 || t.falling) return;
   var step = Math.min(dist, t.moveLeft) * dir;
   var nx = clamp(t.x + step, 40, W-40);
   var gAhead = groundY(nx + dir*24), gHere = groundY(t.x);
-  if (isNaN(gAhead) || gAhead > WATER_Y+14) { if (t.side==='player') toast('Edge! No ground that way.'); return; }
-  if (!isNaN(gHere) && gHere - gAhead > 34) { if (t.side==='player') toast('Too steep to climb.'); return; }
+  if (isNaN(gAhead) || gAhead > WATER_Y+14) { if (t.isLocal && !opts.silent) toast('Edge! No ground that way.'); return; }
+  if (!isNaN(gHere) && gHere - gAhead > 34) { if (t.isLocal && !opts.silent) toast('Too steep to climb.'); return; }
   t.moveLeft -= Math.abs(nx - t.x);
   t.x = nx;
   var g = groundY(t.x);
   if (!isNaN(g)) t.y = g - 16;
-  camTo(t.x, t.y-60);
+  if (!opts.noCam) camTo(t.x, t.y-60);
   refreshUI();
+}
+function playerMove(dir, dist){
+  if (state!=='aim' || !tanks.player) return;
+  moveTank(tanks.player, dir, dist);
+  if (mode==='mp' && mp && mp.phase==='playing'){
+    if (mp.isHost) mpBroadcastSyncSoon();
+    else mpSendToHost({ t:'move', dir:dir, dist:dist });
+  }
+}
+function applyItem(t, kind){
+  // Returns true if the item was used. Toasts only on the owner's phone.
+  var mine = t.isLocal;
+  if (kind==='twin' && t.twinArmed){ t.twinArmed=false; t.itemUsed=false; refreshUI(); return true; }
+  if (t.itemUsed){ if (mine) toast('One item per turn.'); return false; }
+  if (!t.items[kind] || t.items[kind]<=0){ if (mine) toast('No ' + kind + ' left.'); return false; }
+  if (kind==='twin'){ t.twinArmed = true; if (mine) toast('Twin armed — your shot fires twice!'); }
+  if (kind==='guard'){ if (t.guard){ if (mine) toast('Guard already up.'); return false; }
+    t.items.guard--; t.guard = true; if (mine) toast('Guard up — next hit halved.'); }
+  if (kind==='mend'){ if (t.hp>=t.maxHp){ if (mine) toast('Already at full HP.'); return false; }
+    t.items.mend--; t.hp = Math.min(t.maxHp, t.hp+200);
+    floaters.push({x:t.x,y:t.y-60,txt:'+200',color:'#5ce88a',t:0,big:true});
+    if (mine) toast('Mended +200 HP.'); }
+  t.itemUsed = true;
+  sfx.item(); refreshUI();
+  return true;
 }
 function usePlayerItem(kind){
   if (state!=='aim') return;
-  var t = tanks.player;
-  if (kind==='twin' && t.twinArmed){ t.twinArmed=false; t.itemUsed=false; refreshUI(); return; }
-  if (t.itemUsed){ toast('One item per turn.'); return; }
-  if (t.items[kind]<=0){ toast('No ' + kind + ' left.'); return; }
-  if (kind==='twin'){ t.twinArmed = true; toast('Twin armed — your shot fires twice!'); }
-  if (kind==='guard'){ if (t.guard){ toast('Guard already up.'); return; }
-    t.items.guard--; t.guard = true; toast('Guard up — next hit halved.'); }
-  if (kind==='mend'){ if (t.hp>=t.maxHp){ toast('Already at full HP.'); return; }
-    t.items.mend--; t.hp = Math.min(t.maxHp, t.hp+200);
-    floaters.push({x:t.x,y:t.y-60,txt:'+200',color:'#5ce88a',t:0,big:true}); toast('Mended +200 HP.'); }
-  t.itemUsed = true;
-  sfx.item(); refreshUI();
+  var wasArmed = tanks.player.twinArmed;
+  if (!applyItem(tanks.player, kind)) return;
+  if (mode==='mp' && mp && mp.phase==='playing'){
+    if (mp.isHost) mpBroadcast({ t:'sync', sync:mpSync(false),
+      note: tanks.player.name + ' used ' + kind });
+    else mpSendToHost({ t:'item', kind:kind });
+  }
 }
 function fireFromControls(){
   if (state!=='aim') return;
-  fire('player', Math.max(5, Math.round(playerPower)));
+  var power = Math.max(5, Math.round(playerPower));
+  if (mode==='mp' && mp && mp.phase==='playing'){
+    var t = tanks.player;
+    var intent = { angle:t.angle, power:power, shot:t.shot, twin:!!t.twinArmed, x:t.x };
+    if (mp.isHost){ mpHostFire(mp.myId, intent); }
+    else {
+      // Guest: send the shot to the host referee and wait for its echo,
+      // so every phone fires the exact same shot.
+      state = 'mpWait';
+      stopTurnTimer();
+      mpSendToHost({ t:'shot', angle:intent.angle, power:intent.power,
+                     shot:intent.shot, twin:intent.twin, x:intent.x });
+      refreshUI();
+    }
+    return;
+  }
+  fire('player', power);
 }
 
 /* ============================== UI ============================== */
@@ -1201,9 +1356,17 @@ function toast(txt){
 }
 function refreshUI(){
   var p = tanks.player, a = tanks.ai;
-  if (!p || !a) return;
+  if (!p) return;
+  if (mode==='mp'){
+    var turnTank = tankById(turnSide);
+    a = (turnTank && !turnTank.isLocal) ? turnTank
+      : (allTanks().filter(function(t){ return !t.isLocal && tankAlive(t); })[0]
+         || allTanks().filter(function(t){ return !t.isLocal; })[0] || p);
+    tanks.ai = a;
+  }
+  if (!a) return;
   $('pName').textContent = 'You · ' + p.m.short;
-  $('aName').textContent = 'CPU · ' + a.m.short;
+  $('aName').textContent = (mode==='mp' ? a.name : 'CPU') + ' · ' + a.m.short;
   $('pDot').style.background = p.m.color; $('aDot').style.background = a.m.color;
   [['p',p],['a',a]].forEach(function(pair){
     var pre = pair[0], t = pair[1];
@@ -1220,9 +1383,17 @@ function refreshUI(){
   arrow.textContent = wind===0 ? '·' : '→';
   arrow.style.transform = wind<0 ? 'scaleX(-1)' : 'none';
   arrow.style.opacity = wind===0 ? .35 : 1;
-  $('turnLabel').textContent = 'Round ' + round + (state==='over' ? '' : turnSide==='player' ? ' · Your turn' : ' · CPU turn');
+  if (mode==='mp'){
+    var tt = tankById(turnSide);
+    $('turnLabel').textContent = 'Round ' + round + (state==='over' ? '' :
+      !tankAlive(p) ? ' · Spectating' :
+      (tt && tt.isLocal) ? ' · Your turn' : ' · ' + (tt ? tt.name : '') + "'s turn");
+    renderMpBar();
+  } else {
+    $('turnLabel').textContent = 'Round ' + round + (state==='over' ? '' : turnSide==='player' ? ' · Your turn' : ' · CPU turn');
+  }
   // controls
-  var canAct = state==='aim';
+  var canAct = state==='aim' && tankAlive(p);
   $('btnLeft').disabled = !canAct || p.moveLeft<=0;
   $('btnRight').disabled = !canAct || p.moveLeft<=0;
   $('movefill').style.width = clamp(p.moveLeft/p.m.move*100,0,100) + '%';
@@ -1247,7 +1418,7 @@ function refreshUI(){
     b.disabled = !canAct || p.items[k]<=0 || (p.itemUsed && !(k==='twin' && p.twinArmed));
     b.classList.toggle('armed', k==='twin' && p.twinArmed);
   });
-  $('firebtn').disabled = state!=='aim';
+  $('firebtn').disabled = !canAct;
   var tick = $('powertick');
   if (lastPower.player>0){ tick.style.display='block';
     tick.style.left = 'calc(15px + (100% - 30px) * ' + (lastPower.player/100) + ' - 1px)'; }
@@ -1260,7 +1431,7 @@ function setPowerUI(v){
   slider.style.setProperty('--p', v + '%');
   $('powerval').textContent = Math.round(v);
   // Keep the ±1 buttons in sync (greyed out at the ends / off-turn).
-  var canAct = state==='aim';
+  var canAct = state==='aim' && tanks.player && tankAlive(tanks.player);
   $('btnPowDown').disabled = !canAct || playerPower<=5;
   $('btnPowUp').disabled = !canAct || playerPower>=100;
 }
@@ -1392,17 +1563,20 @@ function drawTankPlate(t, tNow){
   ctx.save();
   var top = t.y - 146;
   ctx.font = '800 14px "Baloo 2", sans-serif'; ctx.textAlign='center';
+  var plateName = t.isLocal ? 'YOU' : (mode==='mp' ? t.name.toUpperCase() : 'CPU');
+  if (!t.connected && mode==='mp') plateName += ' (OFF)';
+  var plateW = Math.max(72, ctx.measureText(plateName).width + 22);
   ctx.fillStyle = 'rgba(10,25,50,.62)';
-  roundRect(ctx, t.x-36, top, 72, 36, 11); ctx.fill();
+  roundRect(ctx, t.x-plateW/2, top, plateW, 36, 11); ctx.fill();
   ctx.strokeStyle = 'rgba(140,180,240,.55)'; ctx.lineWidth = 2;
-  roundRect(ctx, t.x-36, top, 72, 36, 11); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.fillText(t.side==='player' ? 'YOU' : 'CPU', t.x, top+17);
+  roundRect(ctx, t.x-plateW/2, top, plateW, 36, 11); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillText(plateName, t.x, top+17);
   ctx.fillStyle = '#0a1220'; roundRect(ctx, t.x-29, top+22, 58, 8, 4); ctx.fill();
   if (t.hp>0){
     ctx.fillStyle = t.hp/t.maxHp<.3 ? '#f04a24' : '#37d67a';
     roundRect(ctx, t.x-29, top+22, Math.max(8,58*clamp(t.hp/t.maxHp,0,1)), 8, 4); ctx.fill();
   }
-  if (turnSide===t.side && (state==='aim'||state==='aiAim'||state==='aiCharge')){
+  if (turnSide===t.id && (state==='aim'||state==='aiAim'||state==='aiCharge'||state==='mpWait')){
     var bob = Math.sin(tNow*4.5)*4;
     poly(ctx, [[t.x-11,top-16+bob],[t.x+11,top-16+bob],[t.x,top-3+bob]], '#ffd23f');
     ctx.strokeStyle = 'rgba(122,74,0,.7)'; ctx.lineWidth = 2; ctx.stroke();
@@ -1422,10 +1596,11 @@ function anglePoint(t, deg, r){
 function drawAngleGauge(){
   var t = tanks.player;
   if (!t || state!=='aim' || t.hp<=0) return;
+  var maxA = mode==='mp' ? 175 : 95;
   var p = anglePivot(t), R = angleRadius(), k = R/96, a, q;
   ctx.save();
   ctx.beginPath(); ctx.moveTo(p.x, p.y);
-  for (a=-5; a<=95; a+=2){ q = anglePoint(t, a, R); ctx.lineTo(q.x, q.y); }
+  for (a=-5; a<=maxA; a+=2){ q = anglePoint(t, a, R); ctx.lineTo(q.x, q.y); }
   ctx.closePath();
   ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fill();
   function arcZone(a0, a1, color){
@@ -1436,7 +1611,7 @@ function drawAngleGauge(){
     }
     ctx.strokeStyle = color; ctx.lineWidth = 15*k; ctx.lineCap = 'round'; ctx.stroke();
   }
-  arcZone(-5, 95, 'rgba(10,25,50,.45)');
+  arcZone(-5, maxA, 'rgba(10,25,50,.45)');
   // redraw zones slightly thinner on top of the backing
   function arcZone2(a0, a1, color){
     ctx.beginPath();
@@ -1448,14 +1623,15 @@ function drawAngleGauge(){
   }
   arcZone2(-5, 15, '#f04a24');
   arcZone2(15, 70, '#37d67a');
-  arcZone2(70, 95, '#ffb02e');
+  arcZone2(70, mode==='mp' ? 110 : 95, '#ffb02e');
+  if (mode==='mp'){ arcZone2(110, 165, '#37d67a'); arcZone2(165, 175, '#f04a24'); }
   ctx.font = '800 ' + Math.round(15*k) + 'px Nunito, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  [0,15,30,45,60,75,90].forEach(function(ta){
+  (mode==='mp' ? [0,45,90,135,180] : [0,15,30,45,60,75,90]).forEach(function(ta){
     var q1 = anglePoint(t, ta, R-9*k), q2 = anglePoint(t, ta, R+9*k);
     ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y);
     ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3*k; ctx.lineCap='round'; ctx.stroke();
-    if (ta % 45 === 0){
+    if (ta % 45 === 0 && ta <= maxA){
       var lp = anglePoint(t, ta, R+29*k);
       ctx.lineWidth = 4*k; ctx.strokeStyle = 'rgba(10,25,50,.65)';
       ctx.strokeText(ta + '°', lp.x, lp.y);
@@ -1505,7 +1681,8 @@ function drawAimPreview(){
   var t = tanks.player;
   if (!t || state!=='aim') return;
   var power = Math.max(playerPower, 4);
-  var rad = t.angle*Math.PI/180;
+  var absAng = t.facing===1 ? t.angle : 180 - t.angle;
+  var rad = absAng*Math.PI/180;
   var speed = (270 + power*6.9) * shotSpec(t)[0].spd;
   var mz = muzzleOf(t), x = mz.x, y = mz.y;
   var vx = Math.cos(rad)*speed, vy = -Math.sin(rad)*speed, dt=.07;
@@ -1716,8 +1893,7 @@ function draw(){
     }
     ctx.restore();
   });
-  if (tanks.player) drawTank(tanks.player, timeNow);
-  if (tanks.ai) drawTank(tanks.ai, timeNow);
+  allTanks().forEach(function(t){ drawTank(t, timeNow); });
   // projectiles — tapering ribbon trail behind each shell
   projectiles.forEach(function(p){
     if (p.trailPts && p.trailPts.length>2){
@@ -1964,8 +2140,7 @@ function draw(){
   ctx.scale(s,s); ctx.translate(-ox,-oy);
   drawAngleGauge();
   drawAimPreview();
-  if (tanks.player) drawTankPlate(tanks.player, timeNow);
-  if (tanks.ai) drawTankPlate(tanks.ai, timeNow);
+  allTanks().forEach(function(t){ drawTankPlate(t, timeNow); });
   floaters.forEach(function(f){
     ctx.save();
     ctx.globalAlpha = clamp(1.4 - f.t, 0, 1);
@@ -1998,12 +2173,12 @@ function drawMinimap(){
   }
   if (inSeg){ mctx.lineTo(w,h); mctx.closePath(); }
   mctx.fill();
-  [['player','#4da3ff'],['ai','#ff5f3c']].forEach(function(pair){
-    var t = tanks[pair[0]]; if (!t) return;
-    mctx.fillStyle = pair[1];
+  allTanks().forEach(function(t){
+    if (t.drowned) return;
+    mctx.fillStyle = t.isLocal ? '#4da3ff' : (mode==='mp' ? t.m.color : '#ff5f3c');
     mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.6;
     var mmx = t.x/W*w, mmy = clamp(t.y/H*h,5,h-5);
-    mctx.beginPath(); mctx.arc(mmx, mmy, 4.4, 0, 7); mctx.fill(); mctx.stroke();
+    mctx.beginPath(); mctx.arc(mmx, mmy, t.isLocal ? 5.2 : 4.4, 0, 7); mctx.fill(); mctx.stroke();
   });
   // camera view box
   var s = viewScale(), vw = canvas._w/s;
@@ -2071,13 +2246,14 @@ function update(dt){
       var sdt = dt/steps;
       p.vx += wind*7*sdt; p.vy += GRAV*sdt;
       p.x += p.vx*sdt; p.y += p.vy*sdt;
-      // tank hit
-      var sides = ['player','ai'];
-      for (var si=0; si<2; si++){
-        var tk = tanks[sides[si]];
-        if (sides[si]===p.spec.owner && p.age<0.3) continue;
+      // tank hit (any rig — blasts can catch several players)
+      var rigsNow = allTanks();
+      for (var si=0; si<rigsNow.length; si++){
+        var tk = rigsNow[si];
+        if (!tankAlive(tk)) continue;
+        if (tk.id===p.spec.owner && p.age<0.3) continue;
         var c = tankCenter(tk);
-        if (Math.hypot(p.x-c.x, p.y-c.y) < 46){ hit=true; p.direct=true; p.hitSide=sides[si]; break; }
+        if (Math.hypot(p.x-c.x, p.y-c.y) < 46){ hit=true; p.direct=true; p.hitSide=tk.id; break; }
       }
       if (hit) break;
       var g = groundY(p.x);
@@ -2135,8 +2311,7 @@ function update(dt){
   }
   // tank falling
   var anyFalling = false;
-  ['player','ai'].forEach(function(side){
-    var t = tanks[side]; if (!t) return;
+  allTanks().forEach(function(t){
     t.recoil = Math.max(0,(t.recoil||0)-dt*5.5);
     t.hurtT = Math.max(0,(t.hurtT||0)-dt*2.6);
     t.knock = (t.knock||0) * Math.pow(.02,dt);
@@ -2197,8 +2372,8 @@ function update(dt){
   });
   // Drowned outside a volley (e.g. ground gave way on their own turn):
   // end the match now instead of waiting for a shot that may never come.
-  if ((state==='aim' || state==='aiAim' || state==='aiCharge') &&
-      tanks.player && tanks.ai && (tanks.player.drowned || tanks.ai.drowned))
+  if ((state==='aim' || state==='aiAim' || state==='aiCharge' || state==='mpWait') &&
+      allTanks().some(function(t){ return t.drowned; }))
     checkGameOver();
   // resolve turn
   if (state==='firing' && projectiles.length===0 && spawnQueue.length===0 && strikes.length===0 && fxQueue.length===0){
@@ -2207,7 +2382,10 @@ function update(dt){
     // resolves — the game must never sit frozen in 'firing'.
     if (timeNow>=resolveAt && (!anyFalling || timeNow>=resolveAt+2.5)){
       resolveAt = 0; setPowerUI(playerPower);
-      endTurn();
+      if (mode==='mp' && mp && !mp.isHost){
+        state = 'mpWait'; // host referee sends the next turn
+        refreshUI();
+      } else endTurn();
     }
   }
   // fx
@@ -2290,12 +2468,21 @@ function previewSetup(){
   var types = Object.keys(RIGS).filter(function(t){ return t!==sel.rig; });
   tanks.player = makeTank('player', sel.rig, 260);
   tanks.ai = makeTank('ai', types[0], 1540);
+  tanksById = { player:tanks.player, ai:tanks.ai };
   camTo(W/2, 540); cam.x=W/2; cam.y=540;
   refreshUI();
 }
 $('btnStart').addEventListener('click', function(){ beep(700,.1,'triangle',.1); newMatch(); });
-$('btnRematch').addEventListener('click', function(){ newMatch(); });
+$('btnRematch').addEventListener('click', function(){
+  if (mode==='mp'){ $('overOverlay').classList.add('hidden'); startQuickMatch(); }
+  else newMatch();
+});
 $('btnSetup').addEventListener('click', function(){
+  if (mp) leaveMp();
+  mode='sp';
+  $('mpBar').classList.add('hidden');
+  $('btnLeave').classList.add('hiddenbtn');
+  stopTurnTimer();
   state='menu'; gameToken++;
   $('overOverlay').classList.add('hidden');
   $('menuOverlay').classList.remove('hidden');
@@ -2310,14 +2497,33 @@ $('btnSound').addEventListener('click', function(){
   if (soundOn) beep(880,.12,'sine',.1);
 });
 $('btnMe').addEventListener('click', function(){ if (tanks.player) camTo(tanks.player.x, tanks.player.y-60); });
-$('btnEnemy').addEventListener('click', function(){ if (tanks.ai) camTo(tanks.ai.x, tanks.ai.y-60); });
+$('btnEnemy').addEventListener('click', function(){
+  var foes = allTanks().filter(function(t){ return !t.isLocal && tankAlive(t); });
+  if (!foes.length) foes = allTanks().filter(function(t){ return !t.isLocal; });
+  if (!foes.length) return;
+  var cur = tankById(turnSide);
+  var target = (cur && !cur.isLocal && tankAlive(cur)) ? cur : foes[0];
+  camTo(target.x, target.y-60);
+});
+$('btnLeave').addEventListener('click', function(){
+  if (mp) leaveMp();
+  mode='sp'; state='menu'; gameToken++;
+  $('mpBar').classList.add('hidden');
+  $('btnLeave').classList.add('hiddenbtn');
+  stopTurnTimer();
+  $('overOverlay').classList.add('hidden');
+  $('lobbyOverlay').classList.add('hidden');
+  $('menuOverlay').classList.remove('hidden');
+  previewSetup(); refreshUI();
+  toast('Left the match.');
+});
 $('btnZoomIn').addEventListener('click', function(){ cam.zoom = clamp(cam.zoom*1.22,.55,1.9); });
 $('btnZoomOut').addEventListener('click', function(){ cam.zoom = clamp(cam.zoom/1.22,.55,1.9); });
 
 // angle controls
 function setAngle(v){
   if (state!=='aim' || !tanks.player) return;
-  tanks.player.angle = clamp(v,-5,95);
+  tanks.player.angle = clamp(v,-5, mode==='mp' ? 175 : 95);
   $('angleval').textContent = Math.round(tanks.player.angle)+'°';
 }
 // No text selection, image drag, or long-press callout anywhere in the game.
@@ -2410,8 +2616,8 @@ function holdButton(el, fn){
 }
 holdButton($('btnAngUp'), function(){ setAngle(tanks.player.angle+1); });
 holdButton($('btnAngDown'), function(){ setAngle(tanks.player.angle-1); });
-holdButton($('btnLeft'), function(){ if (state==='aim') moveTank(tanks.player,-1,7); });
-holdButton($('btnRight'), function(){ if (state==='aim') moveTank(tanks.player,1,7); });
+holdButton($('btnLeft'), function(){ playerMove(-1,7); });
+holdButton($('btnRight'), function(){ playerMove(1,7); });
 
 // shot + item buttons
 document.querySelectorAll('.shotbtn').forEach(function(b){
@@ -2484,6 +2690,7 @@ canvas.addEventListener('pointercancel', endDrag);
 // keyboard
 var keys = {};
 window.addEventListener('keydown', function(e){
+  if (e.target && (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA')) return;
   // Let the focused power slider keep its arrow keys.
   if (document.activeElement === $('powerslider') && e.code.indexOf('Arrow')===0) return;
   if (e.repeat && e.code!=='ArrowUp' && e.code!=='ArrowDown') { if (e.code==='Space') e.preventDefault(); return; }
@@ -2491,14 +2698,798 @@ window.addEventListener('keydown', function(e){
   if (e.code==='Space'){ e.preventDefault(); fireFromControls(); }
   if (e.code==='ArrowUp'){ e.preventDefault(); setAngle(tanks.player.angle+1); }
   if (e.code==='ArrowDown'){ e.preventDefault(); setAngle(tanks.player.angle-1); }
-  if (e.code==='ArrowLeft' || e.code==='KeyA'){ if (state==='aim') moveTank(tanks.player,-1,10); }
-  if (e.code==='ArrowRight' || e.code==='KeyD'){ if (state==='aim') moveTank(tanks.player,1,10); }
+  if (e.code==='ArrowLeft' || e.code==='KeyA'){ playerMove(-1,10); }
+  if (e.code==='ArrowRight' || e.code==='KeyD'){ playerMove(1,10); }
   if (e.code==='Digit1' && state==='aim'){ tanks.player.shot='unique'; refreshUI(); }
   if (e.code==='Digit2' && state==='aim' && tanks.player.ult>=100){ tanks.player.shot='ult'; refreshUI(); }
 });
 window.addEventListener('keyup', function(e){
   keys[e.code] = false;
   if (e.code==='Space') e.preventDefault();
+});
+
+/* ============================== Quick Match (online) ==============================
+   Auto-pairing with no account and no game server:
+   - A free public MQTT broker is only the meeting point: waiting players
+     heartbeat their presence on one topic, the longest-waiting player
+     becomes host once 2+ are present (waits up to 8s to collect up to 4).
+   - The battle itself is peer-to-peer (WebRTC via PeerJS cloud signalling)
+     in a star: guests connect to the host, the host is referee for turn
+     order, wind, the 30s turn timer and authoritative state sync.
+   - Terrain is generated from a shared seed and shots are broadcast as
+     angle/power/weapon, so every phone simulates the same battle; the host
+     syncs HP/positions/terrain after each turn to correct any drift. */
+var MP_TOPIC = 'mobileduel/v1/queue';
+var MP_BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
+var MP_TURN_SECONDS = 30;
+var MP_COLLECT_MS = 8000;
+
+function escapeHtml(t){
+  return String(t).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function sanitizeName(t){
+  t = String(t || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 12);
+  return t || 'Player';
+}
+function mpNewId(){
+  return 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+}
+
+/* ---------- turn timer (30s, auto-skip) ---------- */
+function startTurnTimer(){
+  stopTurnTimer();
+  var el = $('turnTimer');
+  el.classList.remove('hidden');
+  turnTimerEnd = Date.now() + MP_TURN_SECONDS * 1000;
+  turnTimerLastSec = -1;
+  tickTurnTimer();
+  turnTimerInt = setInterval(tickTurnTimer, 200);
+}
+function tickTurnTimer(){
+  var el = $('turnTimer');
+  if (!mp || mp.phase !== 'playing'){ stopTurnTimer(); return; }
+  var left = Math.max(0, turnTimerEnd - Date.now());
+  var sec = Math.ceil(left / 1000);
+  el.textContent = sec;
+  el.classList.toggle('low', sec <= 5);
+  if (sec !== turnTimerLastSec){
+    turnTimerLastSec = sec;
+    var tt = tankById(turnSide);
+    if (sec <= 5 && sec > 0 && tt && tt.isLocal && state === 'aim')
+      beep(980, .09, 'sine', .08);
+  }
+  if (left <= 0){
+    if (turnTimerInt){ clearInterval(turnTimerInt); turnTimerInt = null; }
+    if (mp.isHost){
+      if (state === 'aim' || state === 'mpWait') mpSkipTurn();
+    } else if (state === 'aim'){
+      state = 'mpWait';
+      toast('Time up — your turn was skipped.');
+      refreshUI();
+    }
+  }
+}
+function stopTurnTimer(){
+  if (turnTimerInt){ clearInterval(turnTimerInt); turnTimerInt = null; }
+  var el = document.getElementById('turnTimer');
+  if (el){ el.classList.add('hidden'); el.classList.remove('low'); }
+}
+
+/* ---------- lobby / queue ---------- */
+function startQuickMatch(){
+  if (typeof Peer === 'undefined' || typeof mqtt === 'undefined'){
+    mode = 'sp';
+    $('menuOverlay').classList.remove('hidden');
+    toast('Online libraries could not load — check your internet and try again.');
+    return;
+  }
+  if (mp) leaveMp();
+  var name = sanitizeName($('playerName').value);
+  mp = {
+    phase:'queue', myId:mpNewId(), name:name, rig:sel.rig,
+    peer:null, peerId:null, mqtt:null, mqttConnected:false,
+    roster:{}, joinedAt:Date.now(), isHost:false, isLeader:false,
+    conns:{}, hostConn:null, selected:null, players:null,
+    matchId:null, formDeadline:0, seq:0, lastSeq:0, turnIdx:0,
+    heartbeatInt:null, rosterInt:null, matchPubInt:null,
+    connectTimeout:null, syncSoonInt:null, overShown:false
+  };
+  state = 'lobby';
+  $('menuOverlay').classList.add('hidden');
+  $('overOverlay').classList.add('hidden');
+  $('lobbyOverlay').classList.remove('hidden');
+  renderLobby();
+  var peer;
+  try { peer = new Peer({ debug:0 }); }
+  catch (e){
+    $('lobbyStatus').textContent = 'Could not start peer connection on this browser.';
+    return;
+  }
+  mp.peer = peer;
+  peer.on('open', function(id){
+    if (!mp || mp.peer !== peer) return;
+    mp.peerId = id;
+    connectMqtt(0);
+    renderLobby();
+  });
+  peer.on('connection', function(conn){ hostIncoming(conn); });
+  peer.on('disconnected', function(){ try { peer.reconnect(); } catch (e){} });
+  peer.on('error', function(err){
+    if (!mp || mp.peer !== peer) return;
+    if (err && err.type === 'peer-unavailable' && mp.phase === 'connecting' && !mp.isHost){
+      mpRequeue('Host unreachable — searching again');
+    } else if (mp.phase === 'queue' || mp.phase === 'connecting'){
+      $('lobbyStatus').textContent = 'Connection service error — check your internet, then Cancel and retry.';
+    }
+  });
+}
+function connectMqtt(attempt){
+  if (!mp) return;
+  var client;
+  try {
+    client = mqtt.connect(MP_BROKERS[attempt], {
+      clientId:'md-' + mp.myId + '-' + attempt, clean:true,
+      connectTimeout:7000, reconnectPeriod:0, keepalive:30
+    });
+  } catch (e){ client = null; }
+  if (!client){
+    if (attempt + 1 < MP_BROKERS.length) connectMqtt(attempt + 1);
+    else $('lobbyStatus').textContent = 'Matchmaking unreachable — check your internet, then Cancel and retry.';
+    return;
+  }
+  mp.mqtt = client;
+  mp.mqttConnected = false;
+  client.on('connect', function(){
+    if (!mp || mp.mqtt !== client) return;
+    mp.mqttConnected = true;
+    client.subscribe(MP_TOPIC);
+    publishPresence();
+    if (!mp.heartbeatInt) mp.heartbeatInt = setInterval(publishPresence, 1200);
+    if (!mp.rosterInt) mp.rosterInt = setInterval(evaluateQueue, 400);
+    evaluateQueue();
+  });
+  client.on('message', function(topic, payload){
+    if (!mp || mp.mqtt !== client) return;
+    var msg;
+    try { msg = JSON.parse(payload.toString()); } catch (e){ return; }
+    if (!msg || msg.id === mp.myId) return;
+    if (msg.t === 'presence' && mp.phase === 'queue'){
+      mp.roster[msg.id] = { id:msg.id, name:sanitizeName(msg.name),
+        rig:RIGS[msg.rig] ? msg.rig : 'heavyMech', peerId:msg.peerId,
+        joinedAt:msg.joinedAt || Date.now(), lastSeen:Date.now(),
+        forming:msg.forming || null };
+      evaluateQueue();
+    } else if (msg.t === 'match' && mp.phase === 'queue' && msg.players &&
+               msg.players.some(function(p){ return p.id === mp.myId; })){
+      joinMatch(msg);
+    }
+  });
+  function onFail(){
+    if (!mp || mp.mqtt !== client || mp.mqttConnected) return;
+    try { client.end(true); } catch (e){}
+    if (attempt + 1 < MP_BROKERS.length) connectMqtt(attempt + 1);
+    else $('lobbyStatus').textContent = 'Matchmaking unreachable — check your internet, then Cancel and retry.';
+  }
+  client.on('error', onFail);
+  client.on('close', onFail);
+}
+function publishPresence(){
+  if (!mp || mp.phase !== 'queue' || !mp.mqtt || !mp.mqttConnected || !mp.peerId) return;
+  var list = queueList();
+  var forming = (mp.isLeader && mp.formDeadline && list.length >= 2)
+    ? { players:list.slice(0,4).map(function(p){ return p.id; }), deadline:mp.formDeadline }
+    : null;
+  try {
+    mp.mqtt.publish(MP_TOPIC, JSON.stringify({
+      t:'presence', id:mp.myId, name:mp.name, rig:mp.rig,
+      peerId:mp.peerId, joinedAt:mp.joinedAt, forming:forming
+    }));
+  } catch (e){}
+}
+function queueList(){
+  if (!mp) return [];
+  var now = Date.now();
+  var list = [{ id:mp.myId, name:mp.name, rig:mp.rig, peerId:mp.peerId,
+                joinedAt:mp.joinedAt, forming:null }];
+  Object.keys(mp.roster).forEach(function(id){
+    var r = mp.roster[id];
+    if (now - r.lastSeen < 4500 && r.peerId) list.push(r);
+    else delete mp.roster[id];
+  });
+  list.sort(function(a,b){
+    return (a.joinedAt - b.joinedAt) || (a.id < b.id ? -1 : 1);
+  });
+  return list;
+}
+function evaluateQueue(){
+  if (!mp) return;
+  var list = queueList();
+  if (mp.phase === 'queue'){
+    mp.isLeader = list.length > 0 && list[0].id === mp.myId;
+    if (mp.isLeader && list.length >= 2){
+      // 2+ found: collect for a few seconds so a 3rd/4th player can join.
+      if (!mp.formDeadline) mp.formDeadline = Date.now() + MP_COLLECT_MS;
+      if (list.length >= 4 || Date.now() >= mp.formDeadline){
+        formMatch(list.slice(0, 4));
+        return;
+      }
+    } else {
+      mp.formDeadline = 0;
+    }
+  }
+  renderLobby(list);
+}
+function chosenMpMap(){
+  if (sel.map === 'hills' || sel.map === 'canyon') return sel.map;
+  return Math.random() < .5 ? 'hills' : 'canyon'; // islands has no room for 4 rigs
+}
+function formMatch(players){
+  if (!mp || mp.phase !== 'queue') return;
+  mp.phase = 'connecting';
+  mp.isHost = true;
+  mp.selected = players;
+  mp.matchId = mpNewId();
+  mp.map = chosenMpMap();
+  mp.seed = Math.floor(Math.random() * 2000000000) + 1;
+  var msg = { t:'match', id:mp.myId, matchId:mp.matchId, hostId:mp.myId,
+    hostPeerId:mp.peerId, map:mp.map, seed:mp.seed,
+    players:players.map(function(p){
+      return { id:p.id, name:p.name, rig:p.rig, peerId:p.peerId };
+    }) };
+  var publish = function(){
+    if (mp && mp.mqtt && mp.mqttConnected){
+      try { mp.mqtt.publish(MP_TOPIC, JSON.stringify(msg)); } catch (e){}
+    }
+  };
+  publish();
+  var n = 0;
+  mp.matchPubInt = setInterval(function(){
+    publish();
+    if (++n >= 6 && mp.matchPubInt){ clearInterval(mp.matchPubInt); mp.matchPubInt = null; }
+  }, 400);
+  clearTimeout(mp.connectTimeout);
+  mp.connectTimeout = setTimeout(function(){
+    if (!mp || mp.phase !== 'connecting' || !mp.isHost) return;
+    if (Object.keys(mp.conns).length >= 1) startHostGame();
+    else mpRequeue("Players didn't connect — searching again");
+  }, 12000);
+  renderLobby();
+}
+function joinMatch(msg){
+  if (!mp || mp.phase !== 'queue') return;
+  mp.phase = 'connecting';
+  mp.isHost = false;
+  mp.matchId = msg.matchId;
+  mp.selected = msg.players;
+  mp.map = msg.map; mp.seed = msg.seed;
+  var conn;
+  try { conn = mp.peer.connect(msg.hostPeerId, { reliable:true }); }
+  catch (e){ mpRequeue('Could not connect to host — searching again'); return; }
+  mp.hostConn = conn;
+  conn.on('open', function(){
+    try { conn.send({ t:'hello', id:mp.myId, name:mp.name, rig:mp.rig }); } catch (e){}
+  });
+  conn.on('data', function(data){ handleMpData(data); });
+  conn.on('close', function(){
+    if (!mp) return;
+    if (mp.phase === 'playing') hostLeft();
+    else if (mp.phase === 'connecting') mpRequeue('Host disconnected — searching again');
+  });
+  conn.on('error', function(){
+    if (mp && mp.phase === 'connecting') mpRequeue('Connection failed — searching again');
+  });
+  clearTimeout(mp.connectTimeout);
+  mp.connectTimeout = setTimeout(function(){
+    if (mp && mp.phase === 'connecting' && !mp.isHost)
+      mpRequeue('Host did not start — searching again');
+  }, 15000);
+  renderLobby();
+}
+function mpRequeue(reason){
+  if (!mp) return;
+  clearTimeout(mp.connectTimeout);
+  if (mp.matchPubInt){ clearInterval(mp.matchPubInt); mp.matchPubInt = null; }
+  if (mp.hostConn){ try { mp.hostConn.close(); } catch (e){} mp.hostConn = null; }
+  Object.keys(mp.conns).forEach(function(id){
+    try { mp.conns[id].close(); } catch (e){}
+  });
+  mp.conns = {};
+  mp.phase = 'queue';
+  mp.isHost = false; mp.isLeader = false;
+  mp.selected = null; mp.matchId = null; mp.formDeadline = 0;
+  mp.roster = {};
+  mp.joinedAt = Date.now(); // back of the queue, avoids retry loops
+  state = 'lobby';
+  $('lobbyOverlay').classList.remove('hidden');
+  if (reason) $('lobbyStatus').textContent = reason + '…';
+  if (!mp.mqttConnected) connectMqtt(0);
+  publishPresence();
+  renderLobby();
+}
+function leaveMp(){
+  if (!mp) return;
+  stopTurnTimer();
+  clearTimeout(mp.connectTimeout);
+  [mp.heartbeatInt, mp.rosterInt, mp.matchPubInt, mp.syncSoonInt].forEach(function(iv){
+    if (iv) clearInterval(iv);
+  });
+  if (mp.hostConn){ try { mp.hostConn.close(); } catch (e){} }
+  Object.keys(mp.conns || {}).forEach(function(id){
+    try { mp.conns[id].close(); } catch (e){}
+  });
+  if (mp.mqtt){ try { mp.mqtt.end(true); } catch (e){} }
+  if (mp.peer){ try { mp.peer.destroy(); } catch (e){} }
+  mp = null;
+  $('lobbyOverlay').classList.add('hidden');
+}
+function renderLobby(list){
+  if (!mp) return;
+  list = list || queueList();
+  var status = $('lobbyStatus'), rows = '', people, i;
+  var startBtn = $('btnLobbyStart');
+  startBtn.classList.add('hiddenbtn');
+  if (mp.phase === 'queue'){
+    people = list;
+    if (!mp.peerId || !mp.mqttConnected){
+      status.innerHTML = 'Connecting to matchmaking<span class="searchdots"></span>';
+    } else if (list.length < 2){
+      status.innerHTML = 'Searching for players<span class="searchdots"></span> ' +
+        '— match starts at 2, up to 4 can join';
+    } else if (mp.isLeader){
+      var secs = Math.max(0, Math.ceil((mp.formDeadline - Date.now()) / 1000));
+      status.textContent = 'Match found! Starting in ' + secs +
+        's — waiting to see if more players join (' + list.length + '/4)';
+      startBtn.textContent = 'START NOW · ' + list.length + ' PLAYERS';
+      startBtn.classList.remove('hiddenbtn');
+    } else {
+      var leader = list[0];
+      var fsecs = leader.forming
+        ? Math.min(8, Math.max(0, Math.ceil((leader.forming.deadline - Date.now()) / 1000)))
+        : null;
+      status.textContent = 'Match found! ' + leader.name + ' is host' +
+        (fsecs !== null ? ' — starting in ' + fsecs + 's' : ' — starting soon') +
+        ' (' + list.length + '/4)';
+    }
+  } else if (mp.phase === 'connecting'){
+    people = mp.selected || list;
+    if (mp.isHost){
+      var connected = Object.keys(mp.conns).length;
+      status.textContent = 'Players found! Connecting… (' + (connected + 1) +
+        '/' + people.length + ' ready)';
+      if (connected >= 1){
+        startBtn.textContent = 'START NOW · ' + (connected + 1) + ' PLAYERS';
+        startBtn.classList.remove('hiddenbtn');
+      }
+    } else {
+      status.innerHTML = 'Connecting to host<span class="searchdots"></span>';
+    }
+  } else {
+    return;
+  }
+  people.slice(0, 4).forEach(function(p, idx){
+    var rig = RIGS[p.rig] || RIGS.heavyMech;
+    rows += '<div class="lobbyrow"><span class="dot" style="background:' + rig.color +
+      '"></span>' + escapeHtml(p.name) +
+      (p.id === mp.myId ? '<span class="tag">YOU</span>' : '') +
+      (idx === 0 && people.length >= 2 ? '<span class="tag">HOST</span>' : '') +
+      '<span class="lrig">' + escapeHtml(rig.short) + '</span></div>';
+  });
+  for (i = people.length; i < 4; i++)
+    rows += '<div class="lobbyrow empty">Waiting for player…</div>';
+  $('lobbyList').innerHTML = rows;
+}
+$('btnQuick').addEventListener('click', function(){
+  beep(880, .1, 'triangle', .1);
+  startQuickMatch();
+});
+$('btnLobbyCancel').addEventListener('click', function(){
+  leaveMp();
+  mode = 'sp'; state = 'menu';
+  $('menuOverlay').classList.remove('hidden');
+  previewSetup(); refreshUI();
+});
+$('btnLobbyStart').addEventListener('click', function(){
+  if (!mp) return;
+  if (mp.phase === 'queue' && mp.isLeader){
+    var list = queueList();
+    if (list.length >= 2) formMatch(list.slice(0, 4));
+  } else if (mp.phase === 'connecting' && mp.isHost &&
+             Object.keys(mp.conns).length >= 1){
+    startHostGame();
+  }
+});
+
+/* ---------- host / guest connections ---------- */
+function hostIncoming(conn){
+  conn.on('data', function(msg){
+    if (!mp || !msg) return;
+    if (msg.t === 'hello'){
+      var selected = (mp.selected || []).some(function(p){ return p.id === msg.id; });
+      if (mp.phase === 'connecting' && mp.isHost && selected && msg.id !== mp.myId){
+        conn._playerId = msg.id;
+        mp.conns[msg.id] = conn;
+        try { conn.send({ t:'welcome' }); } catch (e){}
+        renderLobby();
+        var guestCount = mp.selected.length - 1;
+        if (Object.keys(mp.conns).length >= guestCount) startHostGame();
+      } else {
+        try { conn.send({ t:'reject' }); } catch (e){}
+        setTimeout(function(){ try { conn.close(); } catch (e){} }, 300);
+      }
+      return;
+    }
+    if (conn._playerId) handleGuestIntent(conn._playerId, msg);
+  });
+  conn.on('close', function(){
+    if (!mp || !conn._playerId) return;
+    var id = conn._playerId;
+    delete mp.conns[id];
+    if (mp.phase === 'playing') guestDisconnected(id);
+    else if (mp.phase === 'connecting') renderLobby();
+  });
+}
+function startHostGame(){
+  if (!mp || mp.phase !== 'connecting' || !mp.isHost) return;
+  clearTimeout(mp.connectTimeout);
+  if (mp.matchPubInt){ clearInterval(mp.matchPubInt); mp.matchPubInt = null; }
+  var players = [{ id:mp.myId, name:mp.name, rig:mp.rig }];
+  (mp.selected || []).forEach(function(p){
+    if (p.id !== mp.myId && mp.conns[p.id] && mp.conns[p.id].open)
+      players.push({ id:p.id, name:p.name, rig:p.rig });
+  });
+  if (players.length < 2){ mpRequeue("Players didn't connect — searching again"); return; }
+  var startData = { t:'start', matchId:mp.matchId, map:mp.map, seed:mp.seed,
+    players:players, turnIdx:Math.floor(Math.random() * players.length),
+    wind:Math.round(rand(-9, 9)) };
+  mpBroadcast(startData);
+  beginMpMatch(startData, true);
+}
+function mpBroadcast(msg){
+  if (!mp) return;
+  Object.keys(mp.conns).forEach(function(id){
+    var c = mp.conns[id];
+    if (c && c.open){ try { c.send(msg); } catch (e){} }
+  });
+}
+function mpSendToHost(msg){
+  if (mp && mp.hostConn && mp.hostConn.open){
+    try { mp.hostConn.send(msg); } catch (e){}
+  }
+}
+function handleMpData(msg){
+  if (!mp || !msg) return;
+  if (msg.t === 'start'){
+    clearTimeout(mp.connectTimeout);
+    beginMpMatch(msg, false);
+  } else if (msg.t === 'turn'){
+    if (msg.sync) applyMpSync(msg.sync);
+    round = msg.round || round;
+    if (msg.note) toast(msg.note);
+    mpStartTurn(msg.turnIdx, msg.wind);
+  } else if (msg.t === 'shot'){
+    applyShotMsg(msg);
+  } else if (msg.t === 'sync'){
+    if (msg.sync) applyMpSync(msg.sync);
+    if (msg.note) toast(msg.note);
+  } else if (msg.t === 'over'){
+    if (msg.sync) applyMpSync(msg.sync);
+    showMpOver(msg.winnerId);
+  } else if (msg.t === 'reject'){
+    if (mp.phase === 'connecting') mpRequeue('Match already started — searching again');
+  }
+}
+
+/* ---------- battle ---------- */
+function spawnPositions(count){
+  if (count <= 2) return [260, 1540];
+  if (count === 3) return [240, 900, 1560];
+  return [220, 680, 1120, 1580];
+}
+function beginMpMatch(data, isHost){
+  gameToken++;
+  mode = 'mp';
+  mp.phase = 'playing';
+  mp.isHost = isHost;
+  mp.players = data.players;
+  mp.overShown = false;
+  if (mp.mqtt){ try { mp.mqtt.end(true); } catch (e){} mp.mqtt = null; mp.mqttConnected = false; }
+  if (mp.heartbeatInt){ clearInterval(mp.heartbeatInt); mp.heartbeatInt = null; }
+  if (mp.rosterInt){ clearInterval(mp.rosterInt); mp.rosterInt = null; }
+  var positions = spawnPositions(data.players.length);
+  genTerrain(data.map, data.seed, positions);
+  tanksById = {};
+  data.players.forEach(function(p, i){
+    var x = positions[i];
+    var t = makeTank(p.id, p.rig, x, x < W/2 ? 1 : -1);
+    t.name = sanitizeName(p.name);
+    t.isLocal = p.id === mp.myId;
+    t.connected = true;
+    tanksById[p.id] = t;
+    if (t.isLocal) tanks.player = t;
+  });
+  tanks.ai = allTanks().filter(function(t){ return !t.isLocal; })[0];
+  projectiles=[]; particles=[]; floaters=[]; rings=[]; bolts=[];
+  spawnQueue=[]; strikes=[]; beams=[]; groundFx=[]; fxQueue=[];
+  hitStop=0; zoomPunch=0;
+  round = 1;
+  stats = { shots:0, hits:0, dmg:0 };
+  lastPower = { player:0, ai:0 }; playerPower = 55;
+  $('menuOverlay').classList.add('hidden');
+  $('overOverlay').classList.add('hidden');
+  $('lobbyOverlay').classList.add('hidden');
+  $('mpBar').classList.remove('hidden');
+  $('btnLeave').classList.remove('hiddenbtn');
+  $('btnRematch').textContent = 'QUICK MATCH AGAIN';
+  $('stWinsK').textContent = 'PLAYERS';
+  toast((mapKind==='hills' ? 'Rolling Hills' : 'The Canyon') + ' · ' +
+        data.players.length + ' players · last rig standing!');
+  mpStartTurn(data.turnIdx, data.wind);
+}
+function mpStartTurn(idx, windVal){
+  if (!mp || !mp.players) return;
+  mp.turnIdx = idx;
+  var p = mp.players[idx];
+  turnSide = p.id;
+  var t = tankById(p.id);
+  if (!t) return;
+  t.moveLeft = t.m.move; t.itemUsed = false; t.twinArmed = false; t.shot = 'unique';
+  if (t.frozen){
+    t.moveLeft = Math.max(8, Math.round(t.m.move * t.frozen));
+    floaters.push({x:t.x, y:t.y-92, txt:'FROZEN!', color:'#7dd3fc', t:0, big:true});
+    toast(t.isLocal ? 'Frozen solid — movement slowed this turn!'
+                    : t.name + ' is frozen — barely able to move!');
+  }
+  wind = windVal;
+  camTo(t.x, t.y - 60);
+  banner(t.isLocal ? 'Your turn' : t.name + "'s turn");
+  if (t.isLocal && tankAlive(t)){ state = 'aim'; sfx.ding(); }
+  else {
+    state = 'mpWait';
+    if (!tankAlive(tanks.player)) toast('You are out — spectating the rest of the match.');
+  }
+  startTurnTimer();
+  refreshUI();
+  if (mp.isHost && !t.connected){
+    var skipId = p.id;
+    setTimeout(function(){
+      if (mp && mp.phase === 'playing' && turnSide === skipId &&
+          (state === 'aim' || state === 'mpWait')) mpSkipTurn();
+    }, 800);
+  }
+}
+function mpSync(full){
+  var sync = { seq: ++mp.seq, wind:wind, round:round, turnIdx:mp.turnIdx,
+    full:!!full,
+    players: allTanks().map(function(t){
+      return { id:t.id, x:Math.round(t.x), y:Math.round(t.y), hp:t.hp,
+        ult:Math.round(t.ult), guard:t.guard, frozen:t.frozen,
+        items:{ twin:t.items.twin, guard:t.items.guard, mend:t.items.mend },
+        itemUsed:t.itemUsed, twinArmed:t.twinArmed, connected:t.connected,
+        drowned:t.drowned, moveLeft:Math.round(t.moveLeft),
+        angle:t.angle, shot:t.shot };
+    }) };
+  if (full && terrain){
+    sync.terrain = [];
+    for (var x = 0; x < W; x++)
+      sync.terrain.push(isNaN(terrain[x]) ? -1 : Math.round(terrain[x]));
+  }
+  return sync;
+}
+function applyMpSync(sync){
+  if (!mp || !sync) return;
+  if (sync.seq && sync.seq <= mp.lastSeq) return;
+  if (sync.seq) mp.lastSeq = sync.seq;
+  if (sync.terrain && sync.terrain.length === W){
+    terrain = new Float32Array(W);
+    for (var x = 0; x < W; x++)
+      terrain[x] = sync.terrain[x] < 0 ? NaN : sync.terrain[x];
+  }
+  (sync.players || []).forEach(function(sp){
+    var t = tankById(sp.id);
+    if (!t) return;
+    var myTurn = turnSide === mp.myId && state === 'aim';
+    if (!t.isLocal || sync.full || !myTurn){
+      t.x = sp.x; t.y = sp.y; t.moveLeft = sp.moveLeft;
+    }
+    t.hp = sp.hp; t.ult = sp.ult; t.guard = sp.guard; t.frozen = sp.frozen;
+    t.items = sp.items; t.itemUsed = sp.itemUsed; t.twinArmed = sp.twinArmed;
+    t.connected = sp.connected; t.drowned = sp.drowned;
+    if (!t.isLocal){ t.angle = sp.angle; t.shot = sp.shot; }
+    if (t.hp <= 0) t.deathFx = true;
+  });
+  if (typeof sync.wind === 'number') wind = sync.wind;
+  if (state === 'aim' && !tankAlive(tanks.player)) state = 'mpWait';
+  refreshUI();
+}
+function mpBroadcastSyncSoon(){
+  if (!mp || mp.syncSoonInt) return;
+  mp.syncSoonInt = setTimeout(function(){
+    if (mp) mp.syncSoonInt = null;
+    if (mp && mp.phase === 'playing')
+      mpBroadcast({ t:'sync', sync:mpSync(false) });
+  }, 90);
+}
+function handleGuestIntent(id, msg){
+  if (!mp || mp.phase !== 'playing') return;
+  var t = tankById(id);
+  if (!t || !tankAlive(t) || turnSide !== id) return;
+  if (state !== 'aim' && state !== 'mpWait') return;
+  if (msg.t === 'move'){
+    moveTank(t, msg.dir < 0 ? -1 : 1, clamp(msg.dist || 7, 1, 14),
+             { silent:true, noCam:true });
+    mpBroadcastSyncSoon();
+  } else if (msg.t === 'item'){
+    if (['twin','guard','mend'].indexOf(msg.kind) >= 0 && applyItem(t, msg.kind))
+      mpBroadcast({ t:'sync', sync:mpSync(false),
+                    note:t.name + ' used ' + msg.kind });
+  } else if (msg.t === 'shot'){
+    mpHostFire(id, msg);
+  }
+}
+function mpHostFire(id, intent){
+  if (!mp || mp.phase !== 'playing' || turnSide !== id) return;
+  if (state !== 'aim' && state !== 'mpWait') return;
+  var t = tankById(id);
+  if (!t || !tankAlive(t)) return;
+  t.angle = clamp(intent.angle || 45, -5, 175);
+  t.shot = (intent.shot === 'ult' && t.ult >= 100) ? 'ult' : 'unique';
+  t.twinArmed = !!intent.twin && t.items.twin > 0;
+  if (typeof intent.x === 'number'){
+    t.x = clamp(intent.x, 40, W - 40);
+    var g = groundY(t.x);
+    if (!isNaN(g)) t.y = g - 16;
+  }
+  var power = clamp(Math.round(intent.power || 55), 5, 100);
+  mpBroadcast({ t:'shot', by:id, angle:t.angle, power:power,
+                shot:t.shot, twin:t.twinArmed, x:t.x });
+  fire(id, power);
+}
+function applyShotMsg(msg){
+  var t = tankById(msg.by);
+  if (!t) return;
+  t.angle = msg.angle; t.shot = msg.shot; t.twinArmed = !!msg.twin;
+  if (typeof msg.x === 'number'){
+    t.x = msg.x;
+    var g = groundY(t.x);
+    if (!isNaN(g)) t.y = g - 16;
+  }
+  fire(msg.by, msg.power);
+}
+function mpEndTurn(){
+  if (!mp || !mp.isHost) return; // guests wait for the host's turn message
+  if (mpCheckGameOver()) return;
+  mpAdvanceTurn(null);
+}
+function mpSkipTurn(){
+  if (!mp || !mp.isHost || mp.phase !== 'playing') return;
+  if (state !== 'aim' && state !== 'mpWait') return;
+  var t = tankById(turnSide);
+  var note = t ? (t.connected ? t.name + ' ran out of time — turn skipped!'
+                              : t.name + ' is offline — turn skipped!')
+               : null;
+  if (mpCheckGameOver()) return;
+  mpAdvanceTurn(note);
+}
+function mpAdvanceTurn(note){
+  var cur = tankById(turnSide);
+  if (cur) cur.frozen = 0;
+  var n = mp.players.length, next = -1;
+  for (var i = 1; i <= n; i++){
+    var idx = (mp.turnIdx + i) % n;
+    var t = tankById(mp.players[idx].id);
+    if (tankAlive(t) && t.connected){ next = idx; break; }
+  }
+  if (next < 0){ mpCheckGameOver(true); return; }
+  if (next <= mp.turnIdx) round++;
+  var newWind = Math.round(clamp(gauss() * 15, -15, 15));
+  mp.turnIdx = next;
+  wind = newWind;
+  mpBroadcast({ t:'turn', turnIdx:next, wind:newWind, round:round,
+                sync:mpSync(true), note:note });
+  if (note) toast(note);
+  mpStartTurn(next, newWind);
+}
+function mpCheckGameOver(force){
+  if (!mp || mp.phase !== 'playing') return state === 'over';
+  if (!mp.isHost) return false; // host referee decides
+  if (state === 'over') return true;
+  var alive = allTanks().filter(tankAlive);
+  var connectedAlive = alive.filter(function(t){ return t.connected; });
+  var winner = null, over = false;
+  if (alive.length <= 1){ over = true; winner = alive[0] || null; }
+  else if (connectedAlive.length <= 1){
+    over = true; winner = connectedAlive[0] || null; // others disconnected: forfeit
+  }
+  if (!over && !force) return false;
+  if (!over){ winner = connectedAlive[0] || alive[0] || null; }
+  mpBroadcast({ t:'over', winnerId:winner ? winner.id : null, sync:mpSync(true) });
+  showMpOver(winner ? winner.id : null);
+  return true;
+}
+function showMpOver(winnerId){
+  if (!mp || mp.overShown) return;
+  mp.overShown = true;
+  mp.phase = 'over';
+  state = 'over';
+  stopTurnTimer();
+  var winner = winnerId ? tankById(winnerId) : null;
+  var iWon = winner && winner.isLocal;
+  banner(iWon ? 'VICTORY!' : (winner ? winner.name + ' WINS!' : 'DRAW'));
+  if (iWon) sfx.win(); else sfx.lose();
+  var tok = gameToken;
+  setTimeout(function(){
+    if (tok !== gameToken || !mp) return;
+    $('overTitle').innerHTML = iWon ? 'Victory! <span class="accent">★</span>'
+      : (winner ? escapeHtml(winner.name) + ' wins!' : 'Draw!');
+    $('overSub').textContent = iWon
+      ? 'Last rig standing. Champion of the battlefield!'
+      : (winner ? winner.name + "'s " + winner.m.short + ' takes the match. Queue up and get revenge!'
+                : 'Every rig went down together. Honours even.');
+    $('stShots').textContent = stats.shots;
+    $('stHits').textContent = stats.hits;
+    $('stDmg').textContent = stats.dmg;
+    $('stWins').textContent = mp.players ? mp.players.length : 0;
+    $('overOverlay').classList.remove('hidden');
+  }, 1500);
+  refreshUI();
+}
+function guestDisconnected(id){
+  var t = tankById(id);
+  if (!t) return;
+  t.connected = false;
+  toast(t.name + ' disconnected.');
+  mpBroadcast({ t:'sync', sync:mpSync(false), note:t.name + ' disconnected.' });
+  refreshUI();
+  if (mpCheckGameOver()) return;
+  if (turnSide === id && (state === 'aim' || state === 'mpWait')){
+    setTimeout(function(){
+      if (mp && mp.phase === 'playing' && turnSide === id) mpSkipTurn();
+    }, 600);
+  }
+}
+function hostLeft(){
+  if (!mp || mp.phase === 'over') return;
+  mp.phase = 'over';
+  mp.overShown = true;
+  state = 'over';
+  stopTurnTimer();
+  banner('HOST LEFT');
+  sfx.lose();
+  $('overTitle').textContent = 'Match ended';
+  $('overSub').textContent = 'The host disconnected, so the match cannot continue. Queue up for a new one!';
+  $('stShots').textContent = stats.shots;
+  $('stHits').textContent = stats.hits;
+  $('stDmg').textContent = stats.dmg;
+  $('stWins').textContent = mp.players ? mp.players.length : 0;
+  $('overOverlay').classList.remove('hidden');
+  refreshUI();
+}
+function renderMpBar(){
+  var bar = $('mpBar');
+  if (!mp || !mp.players || (mp.phase !== 'playing' && mp.phase !== 'over')){
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  bar.innerHTML = mp.players.map(function(p){
+    var t = tankById(p.id);
+    if (!t) return '';
+    var cls = 'mpchip' + (turnSide === p.id && state !== 'over' ? ' turn' : '') +
+      (!tankAlive(t) ? ' dead' : '') + (!t.connected ? ' off' : '');
+    return '<div class="' + cls + '"><span class="dot" style="background:' +
+      t.m.color + '"></span>' + escapeHtml(t.isLocal ? 'You' : t.name) +
+      '<span class="chp">' + Math.max(0, Math.round(t.hp)) + ' HP · ' +
+      escapeHtml(t.m.short) + (!t.connected ? ' · offline' : '') + '</span></div>';
+  }).join('');
+}
+window.addEventListener('beforeunload', function(){
+  if (mp && mp.peer){ try { mp.peer.destroy(); } catch (e){} }
 });
 
 /* ============================== Boot ============================== */
