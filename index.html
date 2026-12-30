@@ -135,12 +135,19 @@
 
   /* ---------- Controls ---------- */
   #controls { background: linear-gradient(180deg, #16283f, #101e33); border-top: 2px solid #24395c; padding: 8px 10px 10px; z-index: 5; }
-  #powerwrap { max-width: 1120px; margin: 0 auto 8px; display: flex; align-items: center; gap: 10px; }
+  #powerwrap { max-width: 1120px; margin: 0 auto 8px; display: flex; align-items: center; gap: 8px; }
   #powerwrap .plabel { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .1em; color: #8fb0dd; }
+  .powerbtn {
+    flex: none; width: 46px; height: 44px; min-height: 44px; border-radius: 14px; font-size: 22px; font-weight: 700; line-height: 1;
+    background: linear-gradient(180deg, #203a63, #1a2f52); border: 2px solid #33507c; color: #ffd23f;
+    box-shadow: 0 3px 9px rgba(4,10,22,.35); touch-action: none;
+    display: flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .powerbtn:active:not(:disabled) { background: #27487c; }
   #powersliderwrap { flex: 1; position: relative; display: flex; align-items: center; min-width: 0; }
   #powerslider {
-    -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 0;
-    background: transparent; cursor: pointer; --p: 55%;
+    -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0;
+    background: transparent; cursor: pointer; --p: 55%; touch-action: none;
   }
   #powerslider::-webkit-slider-runnable-track {
     height: 20px; border-radius: 999px; border: 2px solid #33507c;
@@ -165,8 +172,9 @@
     border: 3px solid #7a4a00; box-shadow: 0 3px 9px rgba(4,10,22,.5); cursor: grab;
   }
   #powerslider:disabled { opacity: .62; cursor: default; }
+  #powerslider:focus:not(:focus-visible) { outline: none; }
   #powertick { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; box-shadow: 0 0 5px rgba(0,0,0,.6); display: none; pointer-events: none; z-index: 2; }
-  #powerval { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 700; font-size: 16px; min-width: 34px; text-align: right; }
+  #powerval { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 700; font-size: 20px; min-width: 36px; text-align: right; color: #ffd23f; font-variant-numeric: tabular-nums; }
   #ctlgrid {
     max-width: 1120px; margin: 0 auto; display: grid; gap: 9px; align-items: stretch;
     grid-template-columns: auto auto minmax(0,1fr) auto auto;
@@ -213,7 +221,9 @@
     .windbox .wval { font-size: 18px; }
     .side .name { font-size: 13.5px; }
     #controls { padding: 7px 9px 9px; }
-    #powerwrap { margin-bottom: 6px; }
+    #powerwrap { margin-bottom: 6px; gap: 6px; }
+    #powerwrap .plabel { display: none; }
+    .powerbtn { width: 48px; }
     #ctlgrid {
       grid-template-columns: minmax(0,1fr) minmax(0,1fr);
       grid-template-areas: "shots items" "angle angle" "move fire";
@@ -332,7 +342,7 @@
       <div class="helptext">
         <ul>
           <li><b>Angle:</b> <b>drag the arc</b> around your rig — or use − / + (keyboard ↑ ↓).</li>
-          <li><b>Power:</b> drag the <b>power slider</b>, then tap <b>FIRE</b>. Dots preview the shot; the white tick marks your last power.</li>
+          <li><b>Power:</b> tap the slider to jump, drag it for fine control, or tap <b>− / +</b> beside it to adjust by exactly <b>1</b> (hold to keep stepping), then tap <b>FIRE</b>. Dots preview the shot; the white tick marks your last power.</li>
           <li><b>Wind</b> pushes shells sideways — it changes every turn. Watch the arrow up top.</li>
           <li><b>Move:</b> ◀ ▶ buttons (or A / D) — limited distance each turn. Don't drive off a cliff!</li>
           <li><b>Unique shot:</b> every rig fires only its own unique weapon — twin shells, volt orb, spore pod, incendiary slug, tidal cannonball, satellite bolt, frost mortar or splitting sabot. <b>ULT</b> is a stronger version, unlocked when the pink meter fills.</li>
@@ -349,10 +359,12 @@
 <div id="controls">
   <div id="powerwrap">
     <span class="plabel">POWER</span>
+    <button class="powerbtn" id="btnPowDown" aria-label="Power down 1">−</button>
     <div id="powersliderwrap">
       <input type="range" id="powerslider" min="5" max="100" step="1" value="55" aria-label="Shot power">
       <div id="powertick"></div>
     </div>
+    <button class="powerbtn" id="btnPowUp" aria-label="Power up 1">+</button>
     <span id="powerval">55</span>
   </div>
   <div id="ctlgrid">
@@ -1217,6 +1229,8 @@ function refreshUI(){
   $('btnAngDown').disabled = !canAct; $('btnAngUp').disabled = !canAct;
   $('angleval').textContent = Math.round(p.angle) + '°';
   $('powerslider').disabled = !canAct;
+  $('btnPowDown').disabled = !canAct || playerPower<=5;
+  $('btnPowUp').disabled = !canAct || playerPower>=100;
   if (canAct && document.activeElement !== $('powerslider')) setPowerUI(playerPower);
   $('uniquename').textContent = p.m.unique;
   $('firesub').textContent = p.shot==='ult' ? 'ULT · ' + p.m.ult : p.m.unique;
@@ -1245,6 +1259,10 @@ function setPowerUI(v){
   slider.value = Math.round(v);
   slider.style.setProperty('--p', v + '%');
   $('powerval').textContent = Math.round(v);
+  // Keep the ±1 buttons in sync (greyed out at the ends / off-turn).
+  var canAct = state==='aim';
+  $('btnPowDown').disabled = !canAct || playerPower<=5;
+  $('btnPowUp').disabled = !canAct || playerPower>=100;
 }
 
 /* ============================== Camera & canvas ============================== */
@@ -2306,8 +2324,78 @@ function setAngle(v){
 ['selectstart','dragstart','contextmenu'].forEach(function(ev){
   document.addEventListener(ev, function(e){ e.preventDefault(); });
 });
-// Power slider: set power first, then tap FIRE.
+// Power: set power first, then tap FIRE.
+// Fine control, two ways: − / + buttons step by exactly 1, and dragging
+// the slider is geared down 2.5x (1 power ≈ 8px of finger travel on a
+// phone instead of ~3px). Tapping the track still jumps straight there,
+// then the rest of that drag is fine adjustment.
+function setPlayerPower(v){
+  playerPower = clamp(v, 5, 100);
+  setPowerUI(playerPower);
+}
+function stepPower(delta){
+  if (state!=='aim') return;
+  setPlayerPower(Math.round(playerPower) + delta);
+}
+// Tap = exactly ±1. Holding only starts repeating after a pause, so a
+// deliberate tap or two never overshoots.
+function holdStepButton(el, delta){
+  var delay = null, iv = null;
+  function stop(){
+    if (delay){ clearTimeout(delay); delay = null; }
+    if (iv){ clearInterval(iv); iv = null; }
+  }
+  el.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    stop();
+    stepPower(delta);
+    delay = setTimeout(function(){
+      iv = setInterval(function(){ stepPower(delta); }, 85);
+    }, 380);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    el.addEventListener(ev, stop);
+  });
+  // Keyboard activation (Enter/Space) arrives as a click with no pointer.
+  el.addEventListener('click', function(e){ if (e.detail===0) stepPower(delta); });
+}
+holdStepButton($('btnPowDown'), -1);
+holdStepButton($('btnPowUp'), 1);
+
+var powerDrag = null;
+$('powerslider').addEventListener('pointerdown', function(e){
+  if (state!=='aim' || this.disabled) return;
+  e.preventDefault();
+  var r = this.getBoundingClientRect();
+  var trackW = Math.max(1, r.width - 30); // thumb travel, px
+  // Tap position = coarse jump (thumb centre sits 15px in from each end).
+  var tapped = 5 + clamp((e.clientX - r.left - 15) / trackW, 0, 1) * 95;
+  // Grabbing near the thumb keeps the current value (no jump); tapping
+  // elsewhere jumps there first, then drags finely from that point.
+  var thumbX = r.left + 15 + (clamp(playerPower,5,100) - 5) / 95 * trackW;
+  var startPower = Math.abs(e.clientX - thumbX) <= 34 ? playerPower : tapped;
+  setPlayerPower(startPower);
+  powerDrag = { id: e.pointerId, startX: e.clientX, startPower: startPower, trackW: trackW };
+  try { this.setPointerCapture(e.pointerId); } catch (err) {}
+  this.focus();
+});
+$('powerslider').addEventListener('pointermove', function(e){
+  if (!powerDrag || e.pointerId !== powerDrag.id) return;
+  var dx = e.clientX - powerDrag.startX;
+  setPlayerPower(powerDrag.startPower + dx / powerDrag.trackW * 95 / 2.5);
+});
+['pointerup','pointercancel'].forEach(function(ev){
+  $('powerslider').addEventListener(ev, function(e){
+    if (powerDrag && e.pointerId === powerDrag.id){
+      powerDrag = null;
+      playerPower = Math.round(playerPower); // settle on a whole number
+      setPowerUI(playerPower);
+    }
+  });
+});
+// Keyboard arrows on the focused slider still step by 1 natively.
 $('powerslider').addEventListener('input', function(){
+  if (powerDrag) return;
   playerPower = parseFloat(this.value);
   setPowerUI(playerPower);
 });
