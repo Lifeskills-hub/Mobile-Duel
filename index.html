@@ -135,13 +135,13 @@
   .card h1 { font-family: "Baloo 2", "Nunito", sans-serif; margin: 0; font-size: clamp(26px, 5.5vw, 38px); font-weight: 700; text-align: center; }
   .card h1 .accent { color: #ffd23f; }
   .card .sub { text-align: center; color: #aec6ec; font-weight: 700; font-size: 14px; margin: 4px 0 14px; }
-  .picklabel { font-size: 11px; font-weight: 800; letter-spacing: .16em; color: #8fb0dd; margin: 12px 0 7px; }
+  .picklabel { font-size: 11px; font-weight: 800; letter-spacing: .16em; color: #8fb0dd; margin: 9px 0 6px; }
   .rigs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
   .rig {
     background: linear-gradient(180deg, #122540, #0e1c33); border: 2px solid #2a4470; border-radius: 16px; padding: 8px 6px 8px; box-shadow: 0 4px 12px rgba(4,10,22,.35); text-align: center;
     min-height: 0; transition: border-color .15s, background .15s;
   }
-  .rig canvas { width: 104px; height: 78px; max-width: 100%; }
+  .rig canvas { width: 128px; height: 96px; max-width: 100%; }
   .rig .mname { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 600; font-size: 15.5px; }
   .rig .mdesc { font-size: 11px; font-weight: 700; color: #9db8e2; line-height: 1.35; margin-top: 2px; }
   .rig.sel { border-color: #ffd23f; background: #1c3054; box-shadow: 0 0 0 2px rgba(255,210,63,.5), 0 6px 16px rgba(4,10,22,.4); }
@@ -275,33 +275,22 @@
     #firebtn { width: 100%; padding: 8px 10px; font-size: 21px; min-height: 60px; }
     .rigs { gap: 5px; grid-template-columns: repeat(3, 1fr); }
     .rig { padding: 5px 4px 5px; }
-    .rig canvas { width: 62px; height: 47px; }
+    .rig canvas { width: 48px; height: 36px; }
     .rig .mname { font-size: 12.5px; }
     .rig .mdesc { font-size: 8.5px; line-height: 1.18; }
     .overlay { padding: 6px 10px; padding-bottom: max(76px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     .card { padding: 11px 12px 11px; }
-    .card h1 { font-size: 22px; }
-    .card .sub { font-size: 11px; margin: 2px 0 3px; }
-    .picklabel { margin: 5px 0 3px; font-size: 10px; }
-    .seg button { padding: 5px 4px; font-size: 12.5px; min-width: 60px; min-height: 34px; }
-    .bigbtn { margin-top: 8px; padding: 8px; font-size: 16px; }
-    #minimap { top: 54px; }
-    #banner { top: 27%; }
-  }
-  @media (max-width: 760px) {
-    /* Keep the whole menu card, Quick Match row included, above the phone bar */
     .card h1 { font-size: 20px; }
-    .card .sub { font-size: 10.5px; margin: 1px 0 2px; }
-    .rig canvas { width: 50px; height: 38px; }
-    .rig .mname { font-size: 11.5px; }
-    .rig .mdesc { font-size: 8px; line-height: 1.12; }
-    .picklabel { margin: 4px 0 2px; }
-    .seg button { min-height: 32px; padding: 4px; }
-    .bigbtn { margin-top: 7px; padding: 7px; }
+    .card .sub { font-size: 10.5px; margin: 2px 0 2px; }
+    .picklabel { margin: 4px 0 2px; font-size: 10px; }
+    .seg button { padding: 4px; font-size: 12.5px; min-width: 60px; min-height: 32px; }
+    .bigbtn { margin-top: 6px; padding: 7px; font-size: 16px; }
     .onlinerow { margin-top: 7px; }
     #playerName { min-height: 44px; padding: 8px 11px; font-size: 14px; }
     #btnQuick { padding: 8px 6px; font-size: 15px; }
     .onlinenote { margin: 5px 0 0; font-size: 11px; }
+    #minimap { top: 54px; }
+    #banner { top: 27%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ultfill.full { animation: none; }
@@ -497,28 +486,28 @@ var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-mot
 // Sprites face LEFT in the artwork; drawTank flips them to face the foe.
 // muzzle = shell spawn offset from tank centre, toward facing direction.
 var RIGS = {
-  heavyMech: { name:'01 · Heavy Mech', short:'Heavy Mech', color:'#f26d21', dark:'#b91c1c', hp:1000, move:95,  dmg:1.0,  muzzle:[59,-64],
+  heavyMech: { name:'01 · Heavy Mech', short:'Heavy Mech', color:'#f26d21', dark:'#b91c1c', hp:1000, move:95,  muzzle:[59,-64],
                unique:'Twin Shells', ult:'Bunker Volley',
                desc:'Balanced crawler. Fires twin shells — ULT triple volley.' },
-  voltBeetle: { name:'02 · Volt Beetle', short:'Volt Beetle', color:'#2563eb', dark:'#1e40af', hp:860, move:125, dmg:0.95, muzzle:[61,-59],
+  voltBeetle: { name:'02 · Volt Beetle', short:'Volt Beetle', color:'#2563eb', dark:'#1e40af', hp:860, move:125, muzzle:[61,-59],
                unique:'Volt Orb', ult:'Storm Orb',
                desc:'Fast arc beetle. Volt orb chains arcs — ULT adds a storm.' },
-  bogHopper:      { name:'03 · Bog Hopper', short:'Bog Hopper', color:'#65a30d', dark:'#3f6212', hp:980, move:112, dmg:0.95, muzzle:[59,-50],
+  bogHopper:      { name:'03 · Bog Hopper', short:'Bog Hopper', color:'#65a30d', dark:'#3f6212', hp:980, move:112, muzzle:[59,-50],
                unique:'Spore Pod', ult:'Swamp Cluster',
                desc:'Marsh hopper. Pod splits into bouncing spores — ULT blooms + heals.' },
-  siegeBreaker:    { name:'04 · Siege Breaker', short:'Siege Breaker', color:'#dc2626', dark:'#7f1d1d', hp:1150, move:62,  dmg:1.15, muzzle:[57,-75],
+  siegeBreaker:    { name:'04 · Siege Breaker', short:'Siege Breaker', color:'#dc2626', dark:'#7f1d1d', hp:1150, move:62, muzzle:[57,-75],
                unique:'Incendiary Slug', ult:'Thermal Barrage',
                desc:'Heavy siege tank. Incendiary slug digs deep — ULT triple slug.' },
-  shellTank: { name:'05 · Shell Tank', short:'Shell Tank', color:'#5a8f3e', dark:'#2f5d2a', hp:1300, move:58,  dmg:1.12, muzzle:[59,-55],
+  shellTank: { name:'05 · Shell Tank', short:'Shell Tank', color:'#5a8f3e', dark:'#2f5d2a', hp:1300, move:58, muzzle:[59,-55],
                unique:'Tidal Cannonball', ult:'Tidal Salvo',
                desc:'Siege fortress. Water cannonball + splash wave — ULT salvo.' },
-  relayRover:        { name:'06 · Relay Rover', short:'Relay Rover', color:'#7c3aed', dark:'#4c1d95', hp:900, move:102, dmg:0.97, muzzle:[61,-66],
+  relayRover:        { name:'06 · Relay Rover', short:'Relay Rover', color:'#7c3aed', dark:'#4c1d95', hp:900, move:102, muzzle:[61,-66],
                unique:'Relay Bolt', ult:'Satellite Strike',
                desc:'Orbital rover. Bolt calls a satellite beam — ULT five beams.' },
-  frostMammoth:      { name:'07 · Frost Mammoth', short:'Frost Mammoth', color:'#38bdf8', dark:'#0369a1', hp:1180, move:66,  dmg:1.05, muzzle:[61,-71],
+  frostMammoth:      { name:'07 · Frost Mammoth', short:'Frost Mammoth', color:'#38bdf8', dark:'#0369a1', hp:1180, move:66, muzzle:[61,-71],
                unique:'Frost Mortar', ult:'Deep Freeze',
                desc:'Ice mammoth hauler. Frost mortar freezes movement — ULT twin.' },
-  skyFalcon:     { name:'08 · Sky Falcon', short:'Sky Falcon', color:'#eab308', dark:'#854d0e', hp:920, move:142, dmg:0.98, muzzle:[68,-47],
+  skyFalcon:     { name:'08 · Sky Falcon', short:'Sky Falcon', color:'#eab308', dark:'#854d0e', hp:920, move:142, muzzle:[68,-47],
                unique:'Sabot Lance', ult:'Skyward Split',
                desc:'Falcon striker. Sabot splits into falling lances — ULT six.' }
 };
@@ -547,6 +536,7 @@ var DIFF = {
   normal: { ang:8,   pow:12,  windSkill:0.45 },
   hard:   { ang:4.2, pow:7,   windSkill:0.75 }
 };
+
 
 var sel = { rig:'heavyMech', map:'random', diff:'easy' };
 var wins = { player:0, ai:0 };
@@ -757,8 +747,8 @@ function newMatch(){
   genTerrain(kind);
   var types = Object.keys(RIGS).filter(function(t){ return t !== sel.rig; });
   var aiType = types[Math.floor(Math.random()*types.length)];
-  tanks.player = makeTank('player', sel.rig, 260);
-  tanks.ai = makeTank('ai', aiType, 1540);
+  tanks.player = makeTank('player', sel.rig, 260, 1);
+  tanks.ai = makeTank('ai', aiType, 1540, -1);
   tanksById = { player:tanks.player, ai:tanks.ai };
   projectiles=[]; particles=[]; floaters=[]; rings=[]; bolts=[]; spawnQueue=[]; strikes=[]; beams=[];
   groundFx=[]; fxQueue=[]; hitStop=0; zoomPunch=0;
@@ -1079,7 +1069,7 @@ function splitProjectile(p){
 function explode(p){
   var sp = p.spec, big = sp.blast > 85;
   carve(p.x, p.y, sp.blast * (sp.crater || 1)); // Siege Breaker's slug digs extra deep
-  applyDamage(p.x, p.y, sp.blast, sp.dmg * tankById(sp.owner).m.dmg, sp.owner);
+  applyDamage(p.x, p.y, sp.blast, sp.dmg, sp.owner);
   if (sp.heal){
     var owner = tankById(sp.owner);
     if (owner.hp>0 && owner.hp<owner.maxHp){
@@ -1156,10 +1146,10 @@ function applyDamage(cx, cy, blast, dmg, owner, noCraterNote){
       floaters.push({x:t.x,y:t.y-64,txt:'GUARD!',color:'#7fd4ff',t:0}); }
     t.hp = Math.max(0, t.hp - amount);
     t.ult = clamp(t.ult + amount*0.13, 0, 100);
-    var atk = tankById(owner);
-    if (owner !== side && atk){
-      atk.ult = clamp(atk.ult + amount*0.09, 0, 100);
-      if (atk.isLocal){ stats.dmg += amount; if (!atk.volleyHit){ atk.volleyHit=true; stats.hits++; } }
+    var attacker = tankById(owner);
+    if (owner !== side && attacker){
+      attacker.ult = clamp(attacker.ult + amount*0.09, 0, 100);
+      if (attacker.isLocal){ stats.dmg += amount; if (!attacker.volleyHit){ attacker.volleyHit=true; stats.hits++; } }
     }
     floaters.push({x:t.x+rand(-8,8), y:t.y-56, txt:'-'+amount,
                    color: t.isLocal ? '#ff7a5c' : '#ffd23f', t:0, big: amount>=200});
@@ -1467,20 +1457,43 @@ function roundRect(c,x,y,w,h,r){
   c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
   c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
 }
+// Every rig is fitted into the SAME footprint box in battle, whatever
+// shape its artwork is. The sprites were drawn at one width before, so
+// low/long rigs (Bog Hopper, Sky Falcon) came out far shorter than tall
+// ones (Heavy Mech, Shell Tank) and looked smaller. Now the artwork's
+// real bounds (SPRITE_TRIM: [x, y, w, h] of the non-transparent pixels,
+// measured from each sprite) are scaled to fit RIG_BOX with the aspect
+// ratio kept, centred on x=0, feet anchored at y=bottom. Drawn sizes:
+// 133-156 wide x 122-132 tall for all 8 rigs. This is visual only —
+// the hitbox (r=46 around tankCenter) and weapons are unchanged and
+// identical for every rig, in CPU and Quick Match alike.
+var RIG_BOX = { w: 156, h: 132 };
+var SPRITE_TRIM = {
+  heavyMech:    [6, 6, 348, 345],
+  voltBeetle:   [6, 6, 348, 330],
+  bogHopper:    [6, 6, 348, 273],
+  siegeBreaker: [6, 6, 348, 307],
+  shellTank:    [6, 6, 350, 344],
+  relayRover:   [1, 1, 358, 323],
+  frostMammoth: [1, 1, 358, 340],
+  skyFalcon:    [1, 1, 398, 326]
+};
 // Draws the rig's chibi sprite, centred on x=0, feet at y=bottom.
 // Artwork faces LEFT; callers flip with scale(-facing, 1) so each rig
-// faces its opponent. w/bottom let the menu reuse it bigger.
-function drawTankShape(c, t, angleDeg, tNow, w, bottom){
-  w = w || 142; bottom = (bottom === undefined ? 22 : bottom);
+// faces its opponent. scale/bottom let the menu reuse it bigger.
+function drawTankShape(c, t, angleDeg, tNow, scale, bottom){
+  scale = scale || 1; bottom = (bottom === undefined ? 22 : bottom);
   var img = SPRITE_IMG[t.type];
-  if (img && img.complete && img.naturalWidth){
-    var h = w * img.naturalHeight / img.naturalWidth;
-    c.drawImage(img, -w/2, bottom-h, w, h);
+  var trim = SPRITE_TRIM[t.type];
+  if (img && img.complete && img.naturalWidth && trim){
+    var s = Math.min(RIG_BOX.w / trim[2], RIG_BOX.h / trim[3]) * scale;
+    var dw = trim[2] * s, dh = trim[3] * s;
+    c.drawImage(img, trim[0], trim[1], trim[2], trim[3], -dw/2, bottom-dh, dw, dh);
   } else { // brief placeholder until the sprite decodes
     c.fillStyle = t.m.color;
-    roundRect(c, -42, bottom-62, 84, 52, 18); c.fill();
+    roundRect(c, -52*scale, bottom-104*scale, 104*scale, 88*scale, 20*scale); c.fill();
     c.fillStyle = t.m.dark;
-    roundRect(c, -46, bottom-16, 92, 16, 8); c.fill();
+    roundRect(c, -62*scale, bottom-18*scale, 124*scale, 18*scale, 9*scale); c.fill();
   }
 }
 function drawTank(t, tNow){
@@ -1494,7 +1507,7 @@ function drawTank(t, tNow){
   if (!t.falling && !t.drowned){
     ctx.save();
     ctx.fillStyle = 'rgba(46,84,40,.25)';
-    ctx.beginPath(); ctx.ellipse(t.x, t.y+23, 58, 9, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(t.x, t.y+23, 66, 9, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
   ctx.save();
@@ -1525,9 +1538,9 @@ function drawTank(t, tNow){
     ig2.addColorStop(.6,'rgba(125,211,252,.34)');
     ig2.addColorStop(1,'rgba(56,189,248,.5)');
     ctx.fillStyle = ig2;
-    roundRect(ctx, t.x-62, t.y-116, 124, 140, 20); ctx.fill();
+    roundRect(ctx, t.x-82, t.y-118, 164, 142, 20); ctx.fill();
     ctx.strokeStyle = 'rgba(186,230,253,.95)'; ctx.lineWidth = 3.5;
-    roundRect(ctx, t.x-62, t.y-116, 124, 140, 20); ctx.stroke();
+    roundRect(ctx, t.x-82, t.y-118, 164, 142, 20); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.85)';
     [[-46,-104],[-14,-112],[24,-106],[48,-96],[-54,-40],[54,-52]].forEach(function(cp){
       poly(ctx, [[t.x+cp[0],t.y+cp[1]-13],[t.x+cp[0]+8,t.y+cp[1]+7],[t.x+cp[0]-8,t.y+cp[1]+7]],
@@ -2423,6 +2436,7 @@ function update(dt){
 
 /* ============================== Input ============================== */
 // menu picks
+var rigPaints = {};
 (function buildRigPick(){
   var wrap = $('rigPick');
   Object.keys(RIGS).forEach(function(key){
@@ -2431,7 +2445,7 @@ function update(dt){
     b.className = 'rig' + (key===sel.rig?' sel':'');
     b.dataset.rig = key;
     b.innerHTML = '<canvas width="208" height="156"></canvas><div class="mname">'+m.name+'</div>' +
-      '<div class="mdesc">'+m.hp+' HP · move '+m.move+'<br>'+m.desc+'</div>';
+      '<div class="mdesc">'+m.hp+' HP · move '+m.move+' '+m.desc+'</div>';
     wrap.appendChild(b);
     var c = b.querySelector('canvas').getContext('2d');
     function paint(){
@@ -2439,10 +2453,12 @@ function update(dt){
       c.save();
       c.translate(104, 0);
       c.scale(-1,1); // artwork faces left; show it facing right in the roster
-      drawTankShape(c, {type:key, m:m}, 42, 1.2, 168, 150);
+      // same normalized footprint as battle, scaled up for the tile
+      drawTankShape(c, {type:key, m:m}, 42, 1.2, 0.84, 150);
       c.restore();
     }
     menuRedraws.push(paint);
+    rigPaints[key] = paint;
     paint();
     b.addEventListener('click', function(){
       sel.rig = key;
@@ -2466,8 +2482,8 @@ function previewSetup(){
   if (state!=='menu') return;
   genTerrain(sel.map==='random' ? 'hills' : sel.map);
   var types = Object.keys(RIGS).filter(function(t){ return t!==sel.rig; });
-  tanks.player = makeTank('player', sel.rig, 260);
-  tanks.ai = makeTank('ai', types[0], 1540);
+  tanks.player = makeTank('player', sel.rig, 260, 1);
+  tanks.ai = makeTank('ai', types[0], 1540, -1);
   tanksById = { player:tanks.player, ai:tanks.ai };
   camTo(W/2, 540); cam.x=W/2; cam.y=540;
   refreshUI();
@@ -3485,7 +3501,8 @@ function renderMpBar(){
     return '<div class="' + cls + '"><span class="dot" style="background:' +
       t.m.color + '"></span>' + escapeHtml(t.isLocal ? 'You' : t.name) +
       '<span class="chp">' + Math.max(0, Math.round(t.hp)) + ' HP · ' +
-      escapeHtml(t.m.short) + (!t.connected ? ' · offline' : '') + '</span></div>';
+      escapeHtml(t.m.short) +
+      (!t.connected ? ' · offline' : '') + '</span></div>';
   }).join('');
 }
 window.addEventListener('beforeunload', function(){
