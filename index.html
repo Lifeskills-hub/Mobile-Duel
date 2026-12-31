@@ -77,6 +77,10 @@
   }
   #btnQuick:active { transform: translateY(3px); box-shadow: 0 2px 0 #14663a; }
   .onlinenote { text-align: center; color: #8fb0dd; font-weight: 700; font-size: 12px; margin: 7px 0 0; }
+  .onlinecount { color: #37d67a; font-weight: 800; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .onlinecount .odot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #37d67a; margin-right: 5px; vertical-align: 1px; box-shadow: 0 0 0 3px rgba(55,214,122,.18); }
+  .onlinecount.off { color: #8fb0dd; font-size: 12px; }
+  .onlinecount.off .odot { background: #63799c; box-shadow: none; }
   .lobbylist { display: flex; flex-direction: column; gap: 7px; margin: 12px 0 4px; }
   .lobbyrow { display: flex; align-items: center; gap: 9px; background: #0e1c33; border: 2px solid #2a4470; border-radius: 14px; padding: 9px 12px; font-weight: 800; font-size: 14.5px; }
   .lobbyrow .dot { width: 13px; height: 13px; border-radius: 50%; flex: none; }
@@ -364,7 +368,7 @@
         <input id="playerName" type="text" maxlength="12" placeholder="Your name (online)" autocomplete="off" aria-label="Your name for online play">
         <button id="btnQuick">QUICK MATCH</button>
       </div>
-      <p class="onlinenote">Online auto-pairing · 2–4 players · starts at 2+ · 30s per turn</p>
+      <p class="onlinenote"><span class="onlinecount off" id="onlineCount" role="status" aria-live="polite"><span class="odot"></span>… online</span> · 2–4 players · starts at 2+ · 30s/turn</p>
     </div>
   </div>
 
@@ -2757,6 +2761,188 @@ function mpNewId(){
   return 'p' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 }
 
+/* ---------- live online count (menu) ----------
+   Every open page (menu, CPU battle or Quick Match) publishes a retained
+   heartbeat on mobileduel/v1/presence/<id> via the same public MQTT
+   brokers as matchmaking, so the count is shared by everyone with the
+   game open — Muse space and GitHub Pages alike. The id is generated
+   fresh per page load, so each tab counts separately. Closed tabs drop
+   off fast: pagehide clears the retained message, the MQTT Last Will
+   clears it on an ungraceful disconnect, and entries with no heartbeat
+   for 15s expire locally. (EMQX's public broker doesn't deliver
+   retained messages to late joiners, so the 4s heartbeat is what makes
+   a freshly opened page's count accurate within a few seconds; where a
+   broker does support retained, it's instant.) If no broker is
+   reachable the menu just shows
+   "online count unavailable" and retries in the background — CPU mode
+   and Quick Match are never blocked by this. */
+var PRESENCE_PREFIX = 'mobileduel/v1/presence/';
+var PRESENCE_HEARTBEAT_MS = 4000;
+var PRESENCE_EXPIRY_MS = 15000;
+var presence = {
+  id: mpNewId(), client: null, connected: false, stopped: false,
+  everConnected: false, failedAll: false, peers: {},
+  heartbeatInt: null, sweepInt: null, retryInt: null
+};
+function presenceTopic(){ return PRESENCE_PREFIX + presence.id; }
+function renderOnlineCount(){
+  var el = document.getElementById('onlineCount');
+  if (!el) return;
+  if (!presence.connected){
+    el.className = 'onlinecount off';
+    el.innerHTML = '<span class="odot"></span>' +
+      ((presence.everConnected || presence.failedAll)
+        ? 'online count unavailable' : '… online');
+    el.title = '';
+    return;
+  }
+  var n = Math.max(1, Object.keys(presence.peers).length);
+  el.className = 'onlinecount';
+  el.innerHTML = '<span class="odot"></span>' + n + ' online';
+  el.title = n === 1
+    ? '1 player has the game open (you)'
+    : n + ' players have the game open';
+}
+function publishOnlinePresence(){
+  if (!presence.client || !presence.connected) return;
+  try {
+    presence.client.publish(presenceTopic(),
+      JSON.stringify({ t:'online', id:presence.id, ts:Date.now() }),
+      { qos:1, retain:true });
+  } catch (e){}
+}
+function schedulePresenceRetry(ms){
+  if (presence.retryInt) clearTimeout(presence.retryInt);
+  presence.retryInt = setTimeout(function(){
+    presence.retryInt = null;
+    if (!presence.stopped && !presence.connected) connectPresence(0);
+  }, ms);
+}
+function connectPresence(attempt){
+  if (presence.stopped) return;
+  var client = null;
+  try {
+    client = mqtt.connect(MP_BROKERS[attempt], {
+      clientId:'md-presence-' + presence.id + '-' + attempt, clean:true,
+      connectTimeout:7000, reconnectPeriod:0, keepalive:10,
+      will:{ topic:presenceTopic(), payload:'', qos:1, retain:true }
+    });
+  } catch (e){ client = null; }
+  if (!client){
+    if (attempt + 1 < MP_BROKERS.length) connectPresence(attempt + 1);
+    else {
+      presence.failedAll = true;
+      renderOnlineCount();
+      schedulePresenceRetry(30000);
+    }
+    return;
+  }
+  presence.client = client;
+  presence.connected = false;
+  client.on('connect', function(){
+    if (presence.client !== client || presence.stopped) return;
+    presence.connected = true;
+    presence.everConnected = true;
+    presence.failedAll = false;
+    presence.peers = {};
+    presence.peers[presence.id] = Date.now();
+    try { client.subscribe(PRESENCE_PREFIX + '+', { qos:1 }); } catch (e){}
+    publishOnlinePresence();
+    if (presence.heartbeatInt) clearInterval(presence.heartbeatInt);
+    presence.heartbeatInt = setInterval(publishOnlinePresence, PRESENCE_HEARTBEAT_MS);
+    renderOnlineCount();
+  });
+  client.on('message', function(topic, payload, packet){
+    if (presence.client !== client) return;
+    var id = topic.slice(PRESENCE_PREFIX.length);
+    if (!id || id.indexOf('/') >= 0) return;
+    var text = payload ? payload.toString() : '';
+    if (!text){ // retained message cleared: that tab left
+      if (id !== presence.id && presence.peers[id]){
+        delete presence.peers[id];
+        renderOnlineCount();
+      }
+      return;
+    }
+    var msg;
+    try { msg = JSON.parse(text); } catch (e){ return; }
+    if (!msg || msg.t !== 'online' || (msg.id && msg.id !== id)) return;
+    // A retained heartbeat older than the expiry window is a leftover
+    // from a tab that vanished without its Last Will firing; don't
+    // count it — if that player is really still here, their next live
+    // heartbeat (within 4s) will add them.
+    if (packet && packet.retain && msg.ts &&
+        Date.now() - msg.ts > PRESENCE_EXPIRY_MS && id !== presence.id) return;
+    presence.peers[id] = Date.now();
+    renderOnlineCount();
+  });
+  function onFail(){
+    if (presence.client !== client || presence.stopped) return;
+    var wasConnected = presence.connected;
+    presence.connected = false;
+    presence.client = null;
+    if (presence.heartbeatInt){
+      clearInterval(presence.heartbeatInt);
+      presence.heartbeatInt = null;
+    }
+    try { client.end(true); } catch (e){}
+    renderOnlineCount();
+    if (wasConnected) schedulePresenceRetry(3000);
+    else if (attempt + 1 < MP_BROKERS.length) connectPresence(attempt + 1);
+    else {
+      presence.failedAll = true;
+      renderOnlineCount();
+      schedulePresenceRetry(30000);
+    }
+  }
+  client.on('error', onFail);
+  client.on('close', onFail);
+}
+function startOnlinePresence(){
+  if (typeof mqtt === 'undefined'){
+    presence.failedAll = true;
+    renderOnlineCount();
+    return;
+  }
+  connectPresence(0);
+  presence.sweepInt = setInterval(function(){
+    if (!presence.connected) return;
+    var now = Date.now(), changed = false;
+    presence.peers[presence.id] = now;
+    Object.keys(presence.peers).forEach(function(id){
+      if (id !== presence.id && now - presence.peers[id] > PRESENCE_EXPIRY_MS){
+        delete presence.peers[id];
+        changed = true;
+      }
+    });
+    if (changed) renderOnlineCount();
+  }, 2000);
+  window.addEventListener('pagehide', function(){
+    presence.stopped = true;
+    if (presence.client && presence.connected){
+      try {
+        presence.client.publish(presenceTopic(), '', { qos:1, retain:true });
+      } catch (e){}
+    }
+    if (presence.client){
+      try { presence.client.end(true); } catch (e){}
+      presence.client = null;
+    }
+    presence.connected = false;
+  });
+  window.addEventListener('pageshow', function(e){
+    if (e.persisted && presence.stopped){
+      presence.stopped = false;
+      connectPresence(0);
+    }
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible' || presence.stopped) return;
+    if (presence.connected) publishOnlinePresence();
+    else if (!presence.client) connectPresence(0);
+  });
+}
+
 /* ---------- turn timer (30s, auto-skip) ---------- */
 function startTurnTimer(){
   stopTurnTimer();
@@ -3516,6 +3702,7 @@ previewSetup();
 wind = 6;
 refreshUI();
 setPowerUI(playerPower);
+startOnlinePresence();
 requestAnimationFrame(frame);
 </script>
 </body>
