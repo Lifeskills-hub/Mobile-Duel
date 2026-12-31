@@ -145,9 +145,8 @@
     background: linear-gradient(180deg, #122540, #0e1c33); border: 2px solid #2a4470; border-radius: 16px; padding: 8px 6px 8px; box-shadow: 0 4px 12px rgba(4,10,22,.35); text-align: center;
     min-height: 0; transition: border-color .15s, background .15s;
   }
-  .rig canvas { width: 128px; height: 96px; max-width: 100%; }
-  .rig .mname { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 600; font-size: 15.5px; }
-  .rig .mdesc { font-size: 11px; font-weight: 700; color: #9db8e2; line-height: 1.35; margin-top: 2px; }
+  .rig canvas { width: 100%; height: auto; display: block; }
+  .rig .mname { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 600; font-size: 15.5px; line-height: 1.15; margin-top: 4px; }
   .rig.sel { border-color: #ffd23f; background: #1c3054; box-shadow: 0 0 0 2px rgba(255,210,63,.5), 0 6px 16px rgba(4,10,22,.4); }
   .seg { display: flex; gap: 7px; flex-wrap: wrap; }
   .seg button {
@@ -280,11 +279,10 @@
     .movebtn { flex: 1; width: auto; min-height: 54px; }
     .turnbtn { flex: 1.15; width: auto; min-height: 54px; }
     #firebtn { width: 100%; padding: 8px 10px; font-size: 21px; min-height: 60px; }
-    .rigs { gap: 5px; grid-template-columns: repeat(3, 1fr); }
-    .rig { padding: 5px 4px 5px; }
-    .rig canvas { width: 48px; height: 36px; }
-    .rig .mname { font-size: 12.5px; }
-    .rig .mdesc { font-size: 8.5px; line-height: 1.18; }
+    .rigs { gap: 5px; grid-template-columns: repeat(4, 1fr); }
+    .rig { padding: 4px 3px 6px; }
+    .rig canvas { width: 100%; height: auto; }
+    .rig .mname { font-size: 11px; margin-top: 3px; min-height: 2.3em; }
     .overlay { padding: 6px 10px; padding-bottom: max(76px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     .card { padding: 11px 12px 11px; }
     .card h1 { font-size: 20px; }
@@ -416,7 +414,7 @@
           <li><b>Unique shot:</b> every rig fires only its own unique weapon — twin shells, volt orb, spore pod, incendiary slug, tidal cannonball, satellite bolt, frost mortar or splitting sabot. <b>ULT</b> is a stronger version, unlocked when the pink meter fills.</li>
           <li><b>Items</b> (one per turn): Twin fires twice, Guard halves the next hit, Mend restores HP.</li>
           <li>Terrain is fully destructible — drop the CPU into a crater, or into the sea on Islands, for a dunk kill.</li>
-          <li><b>Zoom:</b> <b>pinch</b> or tap <b>− / +</b> (top right) — zoom right out to see the whole map. Drag the battlefield (away from the arc) to pan. ◎ = you, ⌖ = enemy.</li>
+          <li><b>Zoom:</b> <b>pinch</b> or tap <b>− / +</b> (top right) — zoom right out to see the whole map. Drag the battlefield (away from the arc) to pan. ◎ = you, ⌖ = enemy. Quick Match maps grow with player count — 3–4 players get a bigger battlefield.</li>
           <li><b>Quick Match:</b> auto-pairs you with 1–3 other players online (2–4 total). The match starts once 2+ players are found. Opponents can be on <b>either side</b> — tap <b>TURN</b> or drag the arc over the top to face them.</li>
           <li><b>30-second turns</b> online: if the timer runs out, your turn is skipped automatically. Last rig standing wins!</li>
         </ul>
@@ -482,7 +480,18 @@
 <script>
 "use strict";
 /* ============================== Setup ============================== */
-var W = 1800, H = 900, WATER_Y = 824, GRAV = 520;
+/* Battlefield width grows with player count so rigs keep breathing room:
+   2 players (incl. CPU) 1800, 3 players 2400, 4 players 3000. The host
+   picks the width from the final player count and sends it in the start
+   message (and every full sync), so all phones build the same map. */
+var BASE_W = 1800, W = BASE_W, H = 900, WATER_Y = 824, GRAV = 520;
+function mapWidthFor(count){ return count >= 4 ? 3000 : count === 3 ? 2400 : BASE_W; }
+function validWidth(w){ return (w === 2400 || w === 3000) ? w : BASE_W; }
+function setWorldWidth(w){
+  W = validWidth(w);
+  initSky(); // clouds/stars spread across the new width
+  if (canvas._w){ cam.zoom = clampZoom(cam.zoom); clampCam(); cam.x = cam.tx; cam.y = cam.ty; }
+}
 var canvas = document.getElementById('game');
 var mainCtx = canvas.getContext('2d');
 // Rendered sharp at full resolution (device pixels). The only chunky
@@ -614,15 +623,20 @@ function mulberry32(a){
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
-function genTerrain(kind, seed, pads){
+function genTerrain(kind, seed, pads, width){
   mapKind = kind;
+  // No width = standard 1800 map (CPU / menu preview resets any big map).
+  var wdt = validWidth(width);
+  if (wdt !== W) setWorldWidth(wdt);
   // Seeded online so every phone builds the identical battlefield.
   var rng = seed ? mulberry32(seed) : null;
   function r(a,b){ return rng ? a + rng()*(b-a) : rand(a,b); }
   terrain = new Float32Array(W);
-  var pts = [], x, i;
+  var pts = [], x, i, sx = W / BASE_W;
   if (kind === 'canyon'){
-    var prof = [[0,470],[300,500],[520,640],[760,745],[1040,745],[1280,640],[1500,500],[1800,470]];
+    // Profile authored for 1800, stretched sideways on bigger maps.
+    var prof = [[0,470],[300,500],[520,640],[760,745],[1040,745],[1280,640],[1500,500],[1800,470]]
+      .map(function(p){ return [p[0]*sx, p[1]]; });
     for (x=0;x<W;x++){
       for (i=0;i<prof.length-1;i++){
         if (x>=prof[i][0] && x<=prof[i+1][0]){
@@ -634,7 +648,8 @@ function genTerrain(kind, seed, pads){
       }
     }
   } else if (kind === 'islands'){
-    var isles = [[40,640,600],[760,700,1040],[1200,640,1760]];
+    var isles = [[40,640,600],[760,700,1040],[1200,640,1760]]
+      .map(function(s){ return [s[0]*sx, s[1], s[2]*sx]; });
     for (x=0;x<W;x++) terrain[x] = NaN;
     isles.forEach(function(s){
       for (x=s[0];x<s[2];x++){
@@ -653,11 +668,11 @@ function genTerrain(kind, seed, pads){
       terrain[x] = lerp(pts[i0], pts[Math.min(i0+1,pts.length-1)], t) + Math.sin(x*0.008)*14;
     }
   }
-  // flatten spawn pads
-  (pads || [260,1540]).forEach(flattenPad);
-  // speckles for dirt texture
+  // flatten spawn pads (safe, level ground under every rig)
+  (pads || [260, W-260]).forEach(flattenPad);
+  // speckles for dirt texture, density kept on bigger maps
   speckles = [];
-  for (i=0;i<900;i++){
+  for (i=0;i<Math.round(900*sx);i++){
     var sx = Math.floor(r(0,W-1));
     if (!isNaN(terrain[sx])) speckles.push({x:sx, d:r(14,190), r:r(1.5,4.5), a:r(.08,.25)});
   }
@@ -1492,14 +1507,15 @@ function baseScale(){ return Math.min(canvas._h/690, canvas._w/760); }
 function viewScale(){
   return baseScale() * cam.zoom * (1 + zoomPunch);
 }
-// Zooming out must reach the WHOLE map: the old fixed 0.55 floor left a
-// portrait phone seeing only ~1450 of the 1800-wide battlefield. The floor
-// is now derived from the stage size — just past full-map fit — while
-// keeping the old 0.55 on wide screens that already fit the map.
+// Zooming out must reach the WHOLE map at every size (1800 / 2400 / 3000):
+// the floor is derived from the stage size — just past full-map fit —
+// while keeping 0.55 on wide screens that already fit the map. The low
+// 0.16 bound only bites on narrow phones in 4-player matches, where
+// full-map fit needs zoom ≈ 0.25.
 function minZoom(){
   if (!canvas._w || !canvas._h) return 0.35;
   var fit = canvas._w / (baseScale() * W); // zoom where view width == W
-  return clamp(fit * 0.94, 0.30, 0.55);
+  return clamp(fit * 0.94, 0.16, 0.55);
 }
 function clampZoom(z){ return clamp(z, minZoom(), 1.9); }
 function zoomAt(clientX, clientY, newZoom){
@@ -2520,17 +2536,17 @@ var rigPaints = {};
     var b = document.createElement('button');
     b.className = 'rig' + (key===sel.rig?' sel':'');
     b.dataset.rig = key;
-    b.innerHTML = '<canvas width="208" height="156"></canvas><div class="mname">'+m.name+'</div>' +
-      '<div class="mdesc">'+m.hp+' HP · move '+m.move+' '+m.desc+'</div>';
+    b.innerHTML = '<canvas width="208" height="176"></canvas><div class="mname">'+m.name+'</div>';
     wrap.appendChild(b);
     var c = b.querySelector('canvas').getContext('2d');
     function paint(){
-      c.clearRect(0,0,208,156);
+      c.clearRect(0,0,208,176);
       c.save();
       c.translate(104, 0);
       c.scale(-1,1); // artwork faces left; show it facing right in the roster
-      // same normalized footprint as battle, scaled up for the tile
-      drawTankShape(c, {type:key, m:m}, 42, 1.2, 0.84, 150);
+      // same normalized footprint as battle, scaled to fill the tile
+      // canvas (max 200x169 of 208x176, so nothing clips)
+      drawTankShape(c, {type:key, m:m}, 42, 1.2, 1.28, 172);
       c.restore();
     }
     menuRedraws.push(paint);
@@ -3486,6 +3502,7 @@ function startHostGame(){
   });
   if (players.length < 2){ mpRequeue("Players didn't connect — searching again"); return; }
   var startData = { t:'start', matchId:mp.matchId, map:mp.map, seed:mp.seed,
+    width:mapWidthFor(players.length),
     players:players, turnIdx:Math.floor(Math.random() * players.length),
     wind:Math.round(rand(-9, 9)) };
   mpBroadcast(startData);
@@ -3528,9 +3545,12 @@ function handleMpData(msg){
 
 /* ---------- battle ---------- */
 function spawnPositions(count){
-  if (count <= 2) return [260, 1540];
-  if (count === 3) return [240, 900, 1560];
-  return [220, 680, 1120, 1580];
+  if (count <= 2) return [260, W - 260];
+  // Spread evenly across the bigger map: 3P on 2400 → 300/1200/2100,
+  // 4P on 3000 → 300/1100/1900/2700 (800–900 apart, no overlap).
+  var pos = [];
+  for (var i = 0; i < count; i++) pos.push(Math.round(300 + i * (W - 600) / (count - 1)));
+  return pos;
 }
 function beginMpMatch(data, isHost){
   gameToken++;
@@ -3542,8 +3562,12 @@ function beginMpMatch(data, isHost){
   if (mp.mqtt){ try { mp.mqtt.end(true); } catch (e){} mp.mqtt = null; mp.mqttConnected = false; }
   if (mp.heartbeatInt){ clearInterval(mp.heartbeatInt); mp.heartbeatInt = null; }
   if (mp.rosterInt){ clearInterval(mp.rosterInt); mp.rosterInt = null; }
+  // Host is authoritative for map size; fall back to player count if an
+  // older host didn't send a width.
+  var width = data.width ? validWidth(data.width) : mapWidthFor(data.players.length);
+  setWorldWidth(width);
   var positions = spawnPositions(data.players.length);
-  genTerrain(data.map, data.seed, positions);
+  genTerrain(data.map, data.seed, positions, width);
   tanksById = {};
   data.players.forEach(function(p, i){
     var x = positions[i];
@@ -3569,7 +3593,8 @@ function beginMpMatch(data, isHost){
   $('btnRematch').textContent = 'QUICK MATCH AGAIN';
   $('stWinsK').textContent = 'PLAYERS';
   toast((mapKind==='hills' ? 'Rolling Hills' : 'The Canyon') + ' · ' +
-        data.players.length + ' players · last rig standing!');
+        data.players.length + ' players' +
+        (width > BASE_W ? ' · bigger map' : '') + ' · last rig standing!');
   mpStartTurn(data.turnIdx, data.wind);
 }
 function mpStartTurn(idx, windVal){
@@ -3606,7 +3631,7 @@ function mpStartTurn(idx, windVal){
 }
 function mpSync(full){
   var sync = { seq: ++mp.seq, wind:wind, round:round, turnIdx:mp.turnIdx,
-    full:!!full,
+    width:W, full:!!full,
     players: allTanks().map(function(t){
       return { id:t.id, x:Math.round(t.x), y:Math.round(t.y), hp:t.hp,
         ult:Math.round(t.ult), guard:t.guard, frozen:t.frozen,
@@ -3626,6 +3651,7 @@ function applyMpSync(sync){
   if (!mp || !sync) return;
   if (sync.seq && sync.seq <= mp.lastSeq) return;
   if (sync.seq) mp.lastSeq = sync.seq;
+  if (sync.width && validWidth(sync.width) !== W) setWorldWidth(sync.width);
   if (sync.terrain && sync.terrain.length === W){
     terrain = new Float32Array(W);
     for (var x = 0; x < W; x++)
