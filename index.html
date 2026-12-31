@@ -241,11 +241,13 @@
   #gMove { grid-area: move; } #gAngle { grid-area: angle; } #gShots { grid-area: shots; }
   #gItems { grid-area: items; } #gFire { grid-area: fire; }
   .movebtn { width: 52px; font-size: 20px; }
+  .turnbtn { width: 56px; font-size: 17px; color: #ffd23f; }
+  .turnbtn small { color: #ffd23f; letter-spacing: .08em; }
   #movebar { height: 6px; background: #0a1220; border: 1px solid #33507c; border-radius: 999px; overflow: hidden; }
   #movefill { height: 100%; background: linear-gradient(90deg,#4da3ff,#7fd4ff); border-radius: 999px; width: 100%; transition: width .2s; }
   .anglewrap { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; }
   .anglebtn { width: 44px; font-size: 19px; padding: 6px 0; }
-  #angleval { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 700; font-size: 21px; min-width: 56px; text-align: center; color: #ffd23f; }
+  #angleval { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 700; font-size: 21px; min-width: 72px; text-align: center; color: #ffd23f; white-space: nowrap; }
   #gShots .ctlbtn { flex: 1; }
   #firebtn {
     height: 100%; min-height: 62px; padding: 8px 26px; border-radius: 18px; font-size: 21px; font-weight: 700; letter-spacing: .05em;
@@ -276,6 +278,7 @@
     .anglebtn { width: 52px; min-height: 44px; }
     #angleval { min-width: 56px; font-size: 20px; }
     .movebtn { flex: 1; width: auto; min-height: 54px; }
+    .turnbtn { flex: 1.15; width: auto; min-height: 54px; }
     #firebtn { width: 100%; padding: 8px 10px; font-size: 21px; min-height: 60px; }
     .rigs { gap: 5px; grid-template-columns: repeat(3, 1fr); }
     .rig { padding: 5px 4px 5px; }
@@ -405,15 +408,16 @@
       <h1 style="font-size:28px">How to play</h1>
       <div class="helptext">
         <ul>
-          <li><b>Angle:</b> <b>drag the arc</b> around your rig — or use − / + (keyboard ↑ ↓).</li>
+          <li><b>Angle:</b> <b>drag the arc</b> around your rig — or use − / + (keyboard ↑ ↓). Drag the arc <b>over the top</b> to turn and aim the other way.</li>
+          <li><b>Turn:</b> tap <b>TURN</b> (between ◀ ▶, or keyboard T) to flip your rig and face opponents on either side — essential with 3–4 players. Moving ◀ / ▶ also turns you that way.</li>
           <li><b>Power:</b> tap the slider to jump, drag it for fine control, or tap <b>− / +</b> beside it to adjust by exactly <b>1</b> (hold to keep stepping), then tap <b>FIRE</b>. Dots preview the shot; the white tick marks your last power.</li>
           <li><b>Wind</b> pushes shells sideways — it changes every turn. Watch the arrow up top.</li>
           <li><b>Move:</b> ◀ ▶ buttons (or A / D) — limited distance each turn. Don't drive off a cliff!</li>
           <li><b>Unique shot:</b> every rig fires only its own unique weapon — twin shells, volt orb, spore pod, incendiary slug, tidal cannonball, satellite bolt, frost mortar or splitting sabot. <b>ULT</b> is a stronger version, unlocked when the pink meter fills.</li>
           <li><b>Items</b> (one per turn): Twin fires twice, Guard halves the next hit, Mend restores HP.</li>
           <li>Terrain is fully destructible — drop the CPU into a crater, or into the sea on Islands, for a dunk kill.</li>
-          <li>Drag the battlefield (away from your rig) to look around. ◎ = you, ⌖ = enemy.</li>
-          <li><b>Quick Match:</b> auto-pairs you with 1–3 other players online (2–4 total). The match starts once 2+ players are found. You can aim <b>backwards</b> too — drag the arc right over your rig.</li>
+          <li><b>Zoom:</b> <b>pinch</b> or tap <b>− / +</b> (top right) — zoom right out to see the whole map. Drag the battlefield (away from the arc) to pan. ◎ = you, ⌖ = enemy.</li>
+          <li><b>Quick Match:</b> auto-pairs you with 1–3 other players online (2–4 total). The match starts once 2+ players are found. Opponents can be on <b>either side</b> — tap <b>TURN</b> or drag the arc over the top to face them.</li>
           <li><b>30-second turns</b> online: if the timer runs out, your turn is skipped automatically. Last rig standing wins!</li>
         </ul>
       </div>
@@ -435,9 +439,10 @@
   </div>
   <div id="ctlgrid">
     <div class="ctlgroup" id="gMove">
-      <div class="glabel">MOVE</div>
+      <div class="glabel">MOVE · TURN</div>
       <div class="ctlrow">
         <button class="ctlbtn movebtn" id="btnLeft" aria-label="Move left">◀</button>
+        <button class="ctlbtn turnbtn" id="btnTurn" aria-label="Turn to face the other way" title="Turn to face the other way (T)">⇄<small>TURN</small></button>
         <button class="ctlbtn movebtn" id="btnRight" aria-label="Move right">▶</button>
       </div>
       <div id="movebar"><div id="movefill"></div></div>
@@ -532,7 +537,7 @@ Object.keys(SPRITE_SRC).forEach(function(k){
   img.src = SPRITE_SRC[k];
   SPRITE_IMG[k] = img;
 });
-function muzzleOf(t){ var dir = t.angle>90 ? -t.facing : t.facing; return { x: t.x + dir*t.m.muzzle[0], y: t.y + t.m.muzzle[1] }; }
+function muzzleOf(t, angle){ var a = (angle===undefined ? t.angle : angle); var dir = a>90 ? -t.facing : t.facing; return { x: t.x + dir*t.m.muzzle[0], y: t.y + t.m.muzzle[1] }; }
 // CPU aim error (degrees / power). Deliberately human-sized: it should
 // splash near you often and direct-hit only sometimes, even on Hard.
 var DIFF = {
@@ -690,7 +695,32 @@ function makeTank(side, type, x, facing){
            items:{twin:2, guard:1, mend:1}, itemUsed:false, twinArmed:false, dead:false, drowned:false,
            recoil:0, hurtT:0, knock:0, deathFx:false, smokeT:0 };
 }
-function tankCenter(t){ return { x:t.x, y:t.y-28 }; }
+function tankCenter(t){ return { x:t.x, y:t.y-40 }; }
+// Hitbox matching the drawn sprite (RIG_BOX 156x132, feet at t.y+22, so
+// the pilot's head tops out near t.y-110): a superellipse 152 wide x 136
+// tall centred at t.y-43. The old r=46 circle around t.y-28 topped out at
+// t.y-74, so shells through the pilot's head sailed clean over the hitbox
+// and always missed. Same footprint for every rig.
+var HIT_RX = 76, HIT_RY = 68, HIT_CY = -43;
+function pointInHitbox(t, x, y){
+  var dx = Math.abs((x - t.x) / HIT_RX), dy = Math.abs((y - (t.y + HIT_CY)) / HIT_RY);
+  return dx*dx*dx + dy*dy*dy <= 1;
+}
+// Distance from a blast centre to the hitbox surface (0 = inside it, so a
+// direct hit on the head does full damage instead of a centre-distance
+// falloff). Ellipse-ray approximation is plenty for the falloff curve.
+function distToHitbox(t, x, y){
+  if (pointInHitbox(t, x, y)) return 0;
+  var dx = x - t.x, dy = y - (t.y + HIT_CY);
+  var q = Math.hypot(dx / HIT_RX, dy / HIT_RY);
+  if (q <= 1) return 0;
+  return Math.hypot(dx - dx/q, dy - dy/q);
+}
+function setTankFacing(t, dir){
+  if (!t || (dir !== 1 && dir !== -1) || t.facing === dir) return false;
+  t.facing = dir;
+  return true;
+}
 function settleTank(t, instant){
   var g = groundY(t.x);
   if (isNaN(g)){ t.falling = true; return; }
@@ -1141,8 +1171,8 @@ function explode(p){
 }
 function applyDamage(cx, cy, blast, dmg, owner, noCraterNote){
   allTanks().forEach(function(t){
-    var side = t.id, c = tankCenter(t);
-    var d = Math.hypot(c.x-cx, c.y-cy);
+    var side = t.id;
+    var d = distToHitbox(t, cx, cy);
     if (d > blast + 30 || t.hp<=0) return;
     var factor = clamp(1 - d/(blast+46), .14, 1);
     var amount = Math.round(dmg * factor);
@@ -1210,7 +1240,7 @@ function simulate(angle, power, spdMul, from, target, windVal){
   var wv = (windVal===undefined ? wind : windVal);
   var rad = (from.facing===1 ? angle : 180-angle) * Math.PI/180;
   var speed = (270 + power*6.9) * (spdMul||1);
-  var mz = muzzleOf(from), x = mz.x, y = mz.y;
+  var mz = muzzleOf(from, angle), x = mz.x, y = mz.y;
   var vx = Math.cos(rad)*speed, vy = -Math.sin(rad)*speed;
   var dt = .045, best = 1e9;
   for (var t=0;t<7;t+=dt){
@@ -1225,6 +1255,7 @@ function simulate(angle, power, spdMul, from, target, windVal){
 }
 function planAi(){
   var t = tanks.ai, foe = tanks.player, c = tankCenter(foe);
+  setTankFacing(t, foe.x >= t.x ? 1 : -1); // turn to face you, whichever side you're on
   // item decision
   var useItem = null;
   if (t.hp < t.maxHp*0.35 && t.items.mend>0) useItem='mend';
@@ -1267,6 +1298,7 @@ function aiUseItem(kind){
 function playerCanAct(){ return state==='aim'; }
 function moveTank(t, dir, dist, opts){
   opts = opts || {};
+  setTankFacing(t, dir); // driving left/right turns the rig that way
   if (t.moveLeft<=0 || t.falling) return;
   var step = Math.min(dist, t.moveLeft) * dir;
   var nx = clamp(t.x + step, 40, W-40);
@@ -1279,6 +1311,22 @@ function moveTank(t, dir, dist, opts){
   if (!isNaN(g)) t.y = g - 16;
   if (!opts.noCam) camTo(t.x, t.y-60);
   refreshUI();
+}
+// Flip the local rig to face the other way (angle kept, so the arc and
+// muzzle mirror). Synced in Quick Match: guests send the absolute facing
+// to the host referee, the host broadcasts it in the sync; the shot intent
+// also carries facing, so a turn-then-fire can never race.
+function playerTurn(dir, silent){
+  if (state!=='aim' || !tanks.player || !tankAlive(tanks.player)) return;
+  var t = tanks.player;
+  if (!setTankFacing(t, dir || -t.facing)) return;
+  if (!silent){ beep(520,.09,'triangle',.08); toast(t.facing<0 ? 'Facing left ◀' : 'Facing right ▶'); }
+  updateAngleUI();
+  refreshUI();
+  if (mode==='mp' && mp && mp.phase==='playing'){
+    if (mp.isHost) mpBroadcast({ t:'sync', sync:mpSync(false) });
+    else mpSendToHost({ t:'turn', facing:t.facing });
+  }
 }
 function playerMove(dir, dist){
   if (state!=='aim' || !tanks.player) return;
@@ -1320,7 +1368,7 @@ function fireFromControls(){
   var power = Math.max(5, Math.round(playerPower));
   if (mode==='mp' && mp && mp.phase==='playing'){
     var t = tanks.player;
-    var intent = { angle:t.angle, power:power, shot:t.shot, twin:!!t.twinArmed, x:t.x };
+    var intent = { angle:t.angle, power:power, shot:t.shot, twin:!!t.twinArmed, x:t.x, facing:t.facing };
     if (mp.isHost){ mpHostFire(mp.myId, intent); }
     else {
       // Guest: send the shot to the host referee and wait for its echo,
@@ -1328,7 +1376,7 @@ function fireFromControls(){
       state = 'mpWait';
       stopTurnTimer();
       mpSendToHost({ t:'shot', angle:intent.angle, power:intent.power,
-                     shot:intent.shot, twin:intent.twin, x:intent.x });
+                     shot:intent.shot, twin:intent.twin, x:intent.x, facing:intent.facing });
       refreshUI();
     }
     return;
@@ -1390,9 +1438,10 @@ function refreshUI(){
   var canAct = state==='aim' && tankAlive(p);
   $('btnLeft').disabled = !canAct || p.moveLeft<=0;
   $('btnRight').disabled = !canAct || p.moveLeft<=0;
+  $('btnTurn').disabled = !canAct;
   $('movefill').style.width = clamp(p.moveLeft/p.m.move*100,0,100) + '%';
   $('btnAngDown').disabled = !canAct; $('btnAngUp').disabled = !canAct;
-  $('angleval').textContent = Math.round(p.angle) + '°';
+  updateAngleUI();
   $('powerslider').disabled = !canAct;
   $('btnPowDown').disabled = !canAct || playerPower<=5;
   $('btnPowUp').disabled = !canAct || playerPower>=100;
@@ -1436,11 +1485,33 @@ function resize(){
   var dpr = Math.min(2, window.devicePixelRatio||1);
   canvas.width = Math.max(50, r.width*dpr); canvas.height = Math.max(50, r.height*dpr);
   canvas._w = r.width; canvas._h = r.height; canvas._dpr = dpr;
+  cam.zoom = clampZoom(cam.zoom);
 }
 window.addEventListener('resize', resize);
+function baseScale(){ return Math.min(canvas._h/690, canvas._w/760); }
 function viewScale(){
-  var s = Math.min(canvas._h/690, canvas._w/760);
-  return s * cam.zoom * (1 + zoomPunch);
+  return baseScale() * cam.zoom * (1 + zoomPunch);
+}
+// Zooming out must reach the WHOLE map: the old fixed 0.55 floor left a
+// portrait phone seeing only ~1450 of the 1800-wide battlefield. The floor
+// is now derived from the stage size — just past full-map fit — while
+// keeping the old 0.55 on wide screens that already fit the map.
+function minZoom(){
+  if (!canvas._w || !canvas._h) return 0.35;
+  var fit = canvas._w / (baseScale() * W); // zoom where view width == W
+  return clamp(fit * 0.94, 0.30, 0.55);
+}
+function clampZoom(z){ return clamp(z, minZoom(), 1.9); }
+function zoomAt(clientX, clientY, newZoom){
+  var r = canvas.getBoundingClientRect();
+  var sOld = baseScale() * cam.zoom;
+  var ax = cam.tx + (clientX - r.left - canvas._w/2) / sOld;
+  var ay = cam.ty + (clientY - r.top - canvas._h/2) / sOld;
+  cam.zoom = clampZoom(newZoom);
+  var sNew = baseScale() * cam.zoom;
+  cam.tx = ax - (clientX - r.left - canvas._w/2) / sNew;
+  cam.ty = ay - (clientY - r.top - canvas._h/2) / sNew;
+  clampCam(); cam.x = cam.tx; cam.y = cam.ty;
 }
 function camTo(x,y){ cam.tx = x; cam.ty = y; }
 function clampCam(){
@@ -1468,9 +1539,9 @@ function roundRect(c,x,y,w,h,r){
 // real bounds (SPRITE_TRIM: [x, y, w, h] of the non-transparent pixels,
 // measured from each sprite) are scaled to fit RIG_BOX with the aspect
 // ratio kept, centred on x=0, feet anchored at y=bottom. Drawn sizes:
-// 133-156 wide x 122-132 tall for all 8 rigs. This is visual only —
-// the hitbox (r=46 around tankCenter) and weapons are unchanged and
-// identical for every rig, in CPU and Quick Match alike.
+// 133-156 wide x 122-132 tall for all 8 rigs. The hitbox (see
+// pointInHitbox) matches this same footprint — pilot head included — and
+// is identical for every rig, in CPU and Quick Match alike.
 var RIG_BOX = { w: 156, h: 132 };
 var SPRITE_TRIM = {
   heavyMech:    [6, 6, 348, 345],
@@ -1602,7 +1673,7 @@ function drawTankPlate(t, tNow){
 }
 // Gauge radius in world units, scaled so the arc is always ~88px on screen
 // and the drag handle stays finger-sized on phones.
-function angleRadius(){ return clamp(88/Math.max(view.s,.2), 88, 175); }
+function angleRadius(){ return clamp(88/Math.max(view.s,.15), 88, 430); }
 function anglePivot(t){ return { x: t.x, y: t.y - 24 }; }
 function anglePoint(t, deg, r){
   var rad = deg * Math.PI/180, p = anglePivot(t);
@@ -1613,7 +1684,7 @@ function anglePoint(t, deg, r){
 function drawAngleGauge(){
   var t = tanks.player;
   if (!t || state!=='aim' || t.hp<=0) return;
-  var maxA = mode==='mp' ? 175 : 95;
+  var maxA = 95; // angle is always relative to facing; TURN flips the side
   var p = anglePivot(t), R = angleRadius(), k = R/96, a, q;
   ctx.save();
   ctx.beginPath(); ctx.moveTo(p.x, p.y);
@@ -1640,11 +1711,10 @@ function drawAngleGauge(){
   }
   arcZone2(-5, 15, '#f04a24');
   arcZone2(15, 70, '#37d67a');
-  arcZone2(70, mode==='mp' ? 110 : 95, '#ffb02e');
-  if (mode==='mp'){ arcZone2(110, 165, '#37d67a'); arcZone2(165, 175, '#f04a24'); }
+  arcZone2(70, 95, '#ffb02e');
   ctx.font = '800 ' + Math.round(15*k) + 'px Nunito, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  (mode==='mp' ? [0,45,90,135,180] : [0,15,30,45,60,75,90]).forEach(function(ta){
+  [0,15,30,45,60,75,90].forEach(function(ta){
     var q1 = anglePoint(t, ta, R-9*k), q2 = anglePoint(t, ta, R+9*k);
     ctx.beginPath(); ctx.moveTo(q1.x, q1.y); ctx.lineTo(q2.x, q2.y);
     ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3*k; ctx.lineCap='round'; ctx.stroke();
@@ -2258,7 +2328,10 @@ function update(dt){
     if (!p.trailPts) p.trailPts = [];
     p.trailPts.push({x:p.x, y:p.y});
     if (p.trailPts.length>15) p.trailPts.shift();
-    var steps = 3, hit = false;
+    // Swept collision: sub-step so a fast shell moves <=6 world units per
+    // check — at full power it covers ~55/frame and would tunnel straight
+    // through the pilot's head between two point checks.
+    var steps = clamp(Math.ceil(Math.hypot(p.vx, p.vy) * dt / 6), 3, 28), hit = false;
     for (var st=0; st<steps && !hit; st++){
       var sdt = dt/steps;
       p.vx += wind*7*sdt; p.vy += GRAV*sdt;
@@ -2269,8 +2342,7 @@ function update(dt){
         var tk = rigsNow[si];
         if (!tankAlive(tk)) continue;
         if (tk.id===p.spec.owner && p.age<0.3) continue;
-        var c = tankCenter(tk);
-        if (Math.hypot(p.x-c.x, p.y-c.y) < 46){ hit=true; p.direct=true; p.hitSide=tk.id; break; }
+        if (pointInHitbox(tk, p.x, p.y)){ hit=true; p.direct=true; p.hitSide=tk.id; break; }
       }
       if (hit) break;
       var g = groundY(p.x);
@@ -2537,14 +2609,23 @@ $('btnLeave').addEventListener('click', function(){
   previewSetup(); refreshUI();
   toast('Left the match.');
 });
-$('btnZoomIn').addEventListener('click', function(){ cam.zoom = clamp(cam.zoom*1.22,.55,1.9); });
-$('btnZoomOut').addEventListener('click', function(){ cam.zoom = clamp(cam.zoom/1.22,.55,1.9); });
+$('btnZoomIn').addEventListener('click', function(){ cam.zoom = clampZoom(cam.zoom*1.3); clampCam(); });
+$('btnZoomOut').addEventListener('click', function(){
+  cam.zoom = clampZoom(cam.zoom/1.3); clampCam();
+  if (cam.zoom <= minZoom() + 0.001) toast('Whole map in view — pinch or + to zoom back in');
+});
+$('btnTurn').addEventListener('click', function(){ playerTurn(); });
 
 // angle controls
+function updateAngleUI(){
+  var p = tanks.player;
+  if (!p) return;
+  $('angleval').textContent = (p.facing<0 ? '◀ ' : '▶ ') + Math.round(p.angle) + '°';
+}
 function setAngle(v){
   if (state!=='aim' || !tanks.player) return;
-  tanks.player.angle = clamp(v,-5, mode==='mp' ? 175 : 95);
-  $('angleval').textContent = Math.round(tanks.player.angle)+'°';
+  tanks.player.angle = clamp(v,-5,95);
+  updateAngleUI();
 }
 // No text selection, image drag, or long-press callout anywhere in the game.
 ['selectstart','dragstart','contextmenu'].forEach(function(ev){
@@ -2656,8 +2737,10 @@ document.querySelectorAll('.itembtn').forEach(function(b){
 // fire button: tap to shoot at the slider's power
 $('firebtn').addEventListener('click', fireFromControls);
 
-// Drag the angle arc around your rig to aim; drag elsewhere to pan.
+// Drag the angle arc around your rig to aim (drag it over the top to turn
+// and aim the other way); drag elsewhere to pan; pinch to zoom.
 var drag = null;
+var pointers = {}, pinch = null;
 function screenToWorld(e){
   var r = canvas.getBoundingClientRect();
   return { x: view.ox + (e.clientX - r.left)/view.s,
@@ -2671,20 +2754,49 @@ function nearAngleArc(w){
   var R = angleRadius();
   var hp = anglePoint(t, t.angle, R);
   var dHandle = Math.hypot(w.x - hp.x, w.y - hp.y);
-  return dHandle < clamp(46/Math.max(view.s,.2), 46, 110) ||
-         (dPivot > 32 && dPivot < R + 70);
+  if (dHandle < clamp(46/Math.max(view.s,.15), 46, 220)) return true;
+  // Grabbing the arc RING (either side, so you can drag over the top to
+  // turn) aims; anywhere else pans — including inside the arc and the
+  // whole rest of the battlefield, zoomed in or right out.
+  var band = clamp(36/Math.max(view.s,.15), 36, 170);
+  return Math.abs(dPivot - R) < band && w.y < p.y + band*0.6;
 }
 function aimFromPointer(e){
   var t = tanks.player, p = anglePivot(t), w = screenToWorld(e);
-  var dx = (w.x - p.x) * t.facing, dy = -(w.y - p.y);
-  if (Math.hypot(dx, dy) < 14) return;
-  setAngle(Math.atan2(dy, dx) * 180/Math.PI);
+  var fwd = (w.x - p.x) * t.facing, up = -(w.y - p.y);
+  if (Math.hypot(fwd, up) < 14) return;
+  var rel = Math.atan2(up, fwd) * 180/Math.PI; // -180..180 from facing
+  if (rel > 95){ // dragged over the top: turn, aim direction preserved
+    playerTurn(-t.facing, true);
+    setAngle(180 - rel);
+  } else if (rel < -95){ // dragged under/behind: turn the other way
+    playerTurn(-t.facing, true);
+    setAngle(-180 - rel);
+  } else setAngle(rel);
 }
 canvas.addEventListener('pointerdown', function(e){
   e.preventDefault();
-  canvas.setPointerCapture(e.pointerId);
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
+  var ids = Object.keys(pointers);
+  if (ids.length === 2){
+    // Second finger: pinch zoom takes over. Undo any aim the first
+    // finger just made so pinching never swings the shot.
+    if (drag && drag.type==='angle' && tanks.player){
+      tanks.player.angle = drag.startAngle;
+      if (tanks.player.facing !== drag.startFacing) playerTurn(drag.startFacing, true);
+      updateAngleUI();
+    }
+    drag = null;
+    var a = pointers[ids[0]], b = pointers[ids[1]];
+    pinch = { dist: Math.max(10, Math.hypot(a.x-b.x, a.y-b.y)), zoom: cam.zoom,
+              midX:(a.x+b.x)/2, midY:(a.y+b.y)/2 };
+    canvas.style.cursor = '';
+    return;
+  }
+  if (ids.length > 2) return;
   if (nearAngleArc(screenToWorld(e))){
-    drag = { type:'angle' };
+    drag = { type:'angle', startAngle:tanks.player.angle, startFacing:tanks.player.facing };
     canvas.style.cursor = 'grabbing';
     aimFromPointer(e);
   } else {
@@ -2692,6 +2804,22 @@ canvas.addEventListener('pointerdown', function(e){
   }
 });
 canvas.addEventListener('pointermove', function(e){
+  if (pointers[e.pointerId]){ pointers[e.pointerId].x = e.clientX; pointers[e.pointerId].y = e.clientY; }
+  if (pinch){
+    var ids = Object.keys(pointers);
+    if (ids.length >= 2){
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var dist = Math.max(10, Math.hypot(a.x-b.x, a.y-b.y));
+      var midX = (a.x+b.x)/2, midY = (a.y+b.y)/2;
+      zoomAt(midX, midY, pinch.zoom * dist / pinch.dist);
+      // two-finger drag pans as well as zooms
+      cam.tx -= (midX - pinch.midX) / viewScale();
+      cam.ty -= (midY - pinch.midY) / viewScale();
+      pinch.midX = midX; pinch.midY = midY;
+      clampCam(); cam.x = cam.tx; cam.y = cam.ty;
+    }
+    return;
+  }
   if (!drag){
     if (e.pointerType==='mouse')
       canvas.style.cursor = nearAngleArc(screenToWorld(e)) ? 'grab' : '';
@@ -2703,9 +2831,19 @@ canvas.addEventListener('pointermove', function(e){
   cam.ty = drag.ty - (e.clientY-drag.y)/s;
   clampCam(); cam.x = cam.tx; cam.y = cam.ty;
 });
-function endDrag(){ drag = null; canvas.style.cursor = ''; }
+function endDrag(e){
+  if (e && e.pointerId !== undefined) delete pointers[e.pointerId];
+  if (Object.keys(pointers).length < 2) pinch = null;
+  drag = null; canvas.style.cursor = '';
+  // A finger left over after a pinch does not resume aiming/panning
+  // (that would jump); it just lifts and the next touch starts fresh.
+}
 canvas.addEventListener('pointerup', endDrag);
 canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', function(e){
+  e.preventDefault();
+  zoomAt(e.clientX, e.clientY, cam.zoom * Math.exp(-e.deltaY * 0.0015));
+}, { passive:false });
 
 // keyboard
 var keys = {};
@@ -2718,6 +2856,7 @@ window.addEventListener('keydown', function(e){
   if (e.code==='Space'){ e.preventDefault(); fireFromControls(); }
   if (e.code==='ArrowUp'){ e.preventDefault(); setAngle(tanks.player.angle+1); }
   if (e.code==='ArrowDown'){ e.preventDefault(); setAngle(tanks.player.angle-1); }
+  if (e.code==='KeyT'){ playerTurn(); }
   if (e.code==='ArrowLeft' || e.code==='KeyA'){ playerMove(-1,10); }
   if (e.code==='ArrowRight' || e.code==='KeyD'){ playerMove(1,10); }
   if (e.code==='Digit1' && state==='aim'){ tanks.player.shot='unique'; refreshUI(); }
@@ -3474,7 +3613,7 @@ function mpSync(full){
         items:{ twin:t.items.twin, guard:t.items.guard, mend:t.items.mend },
         itemUsed:t.itemUsed, twinArmed:t.twinArmed, connected:t.connected,
         drowned:t.drowned, moveLeft:Math.round(t.moveLeft),
-        angle:t.angle, shot:t.shot };
+        angle:t.angle, shot:t.shot, facing:t.facing };
     }) };
   if (full && terrain){
     sync.terrain = [];
@@ -3503,6 +3642,11 @@ function applyMpSync(sync){
     t.items = sp.items; t.itemUsed = sp.itemUsed; t.twinArmed = sp.twinArmed;
     t.connected = sp.connected; t.drowned = sp.drowned;
     if (!t.isLocal){ t.angle = sp.angle; t.shot = sp.shot; }
+    // Facing: authoritative from the host, except don't fight the local
+    // player's own turn mid-aim (their shot intent carries it anyway).
+    if (sp.facing===1 || sp.facing===-1){
+      if (!t.isLocal || sync.full || !myTurn) t.facing = sp.facing;
+    }
     if (t.hp <= 0) t.deathFx = true;
   });
   if (typeof sync.wind === 'number') wind = sync.wind;
@@ -3522,7 +3666,10 @@ function handleGuestIntent(id, msg){
   var t = tankById(id);
   if (!t || !tankAlive(t) || turnSide !== id) return;
   if (state !== 'aim' && state !== 'mpWait') return;
-  if (msg.t === 'move'){
+  if (msg.t === 'turn'){
+    if (setTankFacing(t, msg.facing === -1 ? -1 : 1))
+      mpBroadcast({ t:'sync', sync:mpSync(false) });
+  } else if (msg.t === 'move'){
     moveTank(t, msg.dir < 0 ? -1 : 1, clamp(msg.dist || 7, 1, 14),
              { silent:true, noCam:true });
     mpBroadcastSyncSoon();
@@ -3539,7 +3686,13 @@ function mpHostFire(id, intent){
   if (state !== 'aim' && state !== 'mpWait') return;
   var t = tankById(id);
   if (!t || !tankAlive(t)) return;
-  t.angle = clamp(intent.angle || 45, -5, 175);
+  if (intent.facing===1 || intent.facing===-1) t.facing = intent.facing;
+  var intentAngle = (typeof intent.angle === 'number') ? intent.angle : 45;
+  if (intentAngle > 95){ // legacy client aiming backwards: turn + mirror
+    if (!(intent.facing===1 || intent.facing===-1)) t.facing = -t.facing;
+    intentAngle = 180 - intentAngle;
+  }
+  t.angle = clamp(intentAngle, -5, 95);
   t.shot = (intent.shot === 'ult' && t.ult >= 100) ? 'ult' : 'unique';
   t.twinArmed = !!intent.twin && t.items.twin > 0;
   if (typeof intent.x === 'number'){
@@ -3549,13 +3702,19 @@ function mpHostFire(id, intent){
   }
   var power = clamp(Math.round(intent.power || 55), 5, 100);
   mpBroadcast({ t:'shot', by:id, angle:t.angle, power:power,
-                shot:t.shot, twin:t.twinArmed, x:t.x });
+                shot:t.shot, twin:t.twinArmed, x:t.x, facing:t.facing });
   fire(id, power);
 }
 function applyShotMsg(msg){
   var t = tankById(msg.by);
   if (!t) return;
-  t.angle = msg.angle; t.shot = msg.shot; t.twinArmed = !!msg.twin;
+  if (msg.facing===1 || msg.facing===-1) t.facing = msg.facing;
+  var shotAngle = msg.angle;
+  if (shotAngle > 95){ // legacy host aiming backwards
+    if (!(msg.facing===1 || msg.facing===-1)) t.facing = -t.facing;
+    shotAngle = 180 - shotAngle;
+  }
+  t.angle = clamp(shotAngle, -5, 95); t.shot = msg.shot; t.twinArmed = !!msg.twin;
   if (typeof msg.x === 'number'){
     t.x = msg.x;
     var g = groundY(t.x);
